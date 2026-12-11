@@ -77,6 +77,13 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public const int ZoneArray = 0x7A3798;
 		public const int ZoneRecordSize = 0x20;
 
+		/// <summary>
+		/// The int stat of road vehicles the player destroyed (stat 122; the int stats are at +0x779000 + (id - 120) * 4). Seen
+		/// 2026-12-11: 1 more for each vehicle CJ blew up, with the cost of property damaged (stat 125) rising by thousands
+		/// in the same poll; 0 until a save is loaded, then the saved count.
+		/// </summary>
+		public const int RoadVehiclesDestroyed = 0x779008;
+
 		/// <summary>Module offset of SCM global variable $n.</summary>
 		public static int ScmGlobal(int n) => ScmGlobalBase + n * 4;
 

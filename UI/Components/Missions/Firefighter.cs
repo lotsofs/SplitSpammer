@@ -14,7 +14,14 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		const string firetru_fireTruckEnteredOffMission = "firetru_fireTruckEnteredOffMission";
 		const string firetru_fireTruckEnteredInNortheastLosSantos = "firetru_fireTruckEnteredInNortheastLosSantos";
 		const string firetru_fireTruckEnteredBeforeRyderPassed = "firetru_fireTruckEnteredBeforeRyderPassed";
+		const string firetru_fireTruckArrivedInChc4a = "firetru_fireTruckArrivedInChc4a";
+		const string firetru_fireTruckArrivedInChc4aOffMission = "firetru_fireTruckArrivedInChc4aOffMission";
+		const string firetru_fireTruckArrivedInChc4aBeforeRyderPassed = "firetru_fireTruckArrivedInChc4aBeforeRyderPassed";
+		const string firetru_carDestroyedInChc4a = "firetru_carDestroyedInChc4a";
+		const string firetru_carDestroyedInChc4aOffMission = "firetru_carDestroyedInChc4aOffMission";
+		const string firetru_carDestroyedInChc4aBeforeRyderPassed = "firetru_carDestroyedInChc4aBeforeRyderPassed";
 		const string firetru_levels = "firetru_levels";
+		const string firetru_enforceSplitOrder = "firetru_enforceSplitOrder";
 		const string firetru_fires = "firetru_fires";
 		const string firetru_passed = "firetru_passed";
 		const int Levels = 12;
@@ -25,17 +32,35 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// Ryder is passed when the intro chain's counter reaches this
 		const int RyderPassed = 2;
 
-		// Zone CHC4A (Las Colinas, x 2747..2959, y -1120..-945), the strip north of it that no district covers, up to the
-		// edge of Los Santos (zone LA ends at y -768, Red County starts there), and as far south of it (177 units, into East
-		// Beach and Los Flores, where a Firetruck can wait just outside CHC4A), at any height. From the game's zone array,
-		// 2026-11-19.
-		static readonly Box NortheastLosSantos = Box.Between(2747, -1297, 2959, -768);
-		const string NortheastLosSantosTooltip = "Only in or near Las Colinas zone CHC4A (x 2747 to 2959, y -1297 to -768).";
+		// Zone CHC4A, at any height, from the game's zone array (2026-11-19). Its neighbours, from the zones crossed on the
+		// runs: East Beach (EBE1) south of y -1120, CHC4B west of x 2747, and north of y -945 the strip no district covers
+		// (zone LA), up to Red County at y -768. Until 2026-11-19 the area options also took in that strip and as much again
+		// to the south; arriving in CHC4A has a split of its own now, so the box is the zone itself.
+		static readonly Box Chc4a = Box.Between(2747, -1120, 2959, -945);
+		const string Chc4aDescription = "Las Colinas zone CHC4A, the eastern end of Las Colinas: north of East Beach, east of zone CHC4B and south of the empty strip up to Red County (x 2747 to 2959, y -1120 to -945)";
+		const string Chc4aTooltip = "Only in " + Chc4aDescription + ".";
+		const string Chc4aLabel = "...in Las Colinas (CHC4A)";
 		const string HeldBackTooltip = " Otherwise it doesn't split, and a later one still can.";
+		const string OffMissionLabel = "...while not on a mission";
+		const string OffMissionTooltip = "Only while no mission is running." + HeldBackTooltip;
+		const string BeforeRyderLabel = "...before passing Ryder";
+		const string BeforeRyderTooltip = "Only until Ryder is passed.";
 
-		static string HeldBack(string reason)
+		static string HeldBack(string id, string reason)
 		{
-			DebugOutput.Write($"split held back ({reason}): {firetru_fireTruckEntered}");
+			DebugOutput.Write($"split held back ({reason}): {id}");
+			return null;
+		}
+
+		// The options the Firetruck splits share, tested in the tick the event happens: each watcher is read only then, and
+		// only with its option on, so the shared intro chain counter is read as Ryder's and Big Smoke's checks read it at any
+		// other time. The reason it is held back, or null.
+		static string HeldBackByOptions(SettingsSnapshot settings, WatcherSet w, string offMissionId, string beforeRyderId)
+		{
+			if (settings.IsEnabled(offMissionId) && w.Get("flag_player_on_mission").Current != 0)
+				return "on a mission";
+			if (settings.IsEnabled(beforeRyderId) && w.Get("flag_intro_mission_counter").Current >= RyderPassed)
+				return "Ryder passed";
 			return null;
 		}
 
@@ -69,6 +94,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		bool armed;
 		int carsSplit;
 		int carOccupantsSplit;
+		// With the order enforced: the highest place in the level's settings order split or skipped so far (car N is
+		// 2N - 1, its occupants 2N)
+		int orderPosition;
 
 		public void AddSettings(SettingsTree tree)
 		{
@@ -76,15 +104,23 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			tree.Add("VehicleSubmissions", "Vehicle submissions", true, null, "SideMissions");
 			tree.Add(firetru, "Firefighter", true, null, "VehicleSubmissions");
 			tree.Add(firetru_fireTruckEntered, "Firetruck entered", false, "When CJ gets into a Firetruck, the truck that starts the mission", firetru);
-			tree.Add(firetru_fireTruckEnteredOffMission, "...while not on a mission", false,
-				"Only while no mission is running." + HeldBackTooltip, firetru_fireTruckEntered);
-			tree.Add(firetru_fireTruckEnteredInNortheastLosSantos, "...in Northeast Los Santos", false,
-				NortheastLosSantosTooltip + HeldBackTooltip, firetru_fireTruckEntered);
-			tree.Add(firetru_fireTruckEnteredBeforeRyderPassed, "...before passing Ryder", false,
-				"Only until Ryder is passed.", firetru_fireTruckEntered);
+			tree.Add(firetru_fireTruckEnteredOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_fireTruckEntered);
+			// The id still says Northeast Los Santos, from when the area was wider, so saved layouts keep the choice
+			tree.Add(firetru_fireTruckEnteredInNortheastLosSantos, Chc4aLabel, false, Chc4aTooltip + HeldBackTooltip, firetru_fireTruckEntered);
+			tree.Add(firetru_fireTruckEnteredBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_fireTruckEntered);
+			tree.Add(firetru_fireTruckArrivedInChc4a, "Arriving in CHC4A in a Firetruck", false,
+				"When CJ, in a Firetruck, enters " + Chc4aDescription + ". Getting into one inside CHC4A counts too, in the same moment as \"Firetruck entered\".",
+				firetru);
+			tree.Add(firetru_fireTruckArrivedInChc4aOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_fireTruckArrivedInChc4a);
+			tree.Add(firetru_fireTruckArrivedInChc4aBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_fireTruckArrivedInChc4a);
+			tree.Add(firetru_carDestroyedInChc4a, "Car destroyed in CHC4A", false,
+				"When a vehicle CJ destroys blows up while he is in " + Chc4aDescription + ". Any car, bike or other road vehicle, counted by the game's stat of road vehicles destroyed.",
+				firetru);
+			tree.Add(firetru_carDestroyedInChc4aOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_carDestroyedInChc4a);
+			tree.Add(firetru_carDestroyedInChc4aBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_carDestroyedInChc4a);
 			tree.Add(firetru_started, "Mission started for the first time", false, null, firetru);
-			tree.Add(firetru_startedInNortheastLosSantos, "...in Northeast Los Santos", false,
-				NortheastLosSantosTooltip + " A start elsewhere doesn't split, and a later start there still can.", firetru_started);
+			tree.Add(firetru_startedInNortheastLosSantos, Chc4aLabel, false,
+				Chc4aTooltip + " A start elsewhere doesn't split, and a later start there still can.", firetru_started);
 			tree.Add(firetru_levels, "Levels", false, null, firetru);
 			const string orderTooltip = "Counted in the order they are put out. A car with nobody in it has its occupants extinguished as soon as it is.";
 			for (int level = 1; level <= Levels; level++)
@@ -99,6 +135,11 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				}
 				tree.Add(LevelId(level), "Level completed", true, null, header);
 			}
+			tree.Add(firetru_enforceSplitOrder, "Enforce splitting order", false,
+				"Within a level, keep the splits in the order above: when one comes before an earlier one that hasn't split yet " +
+				"(the second car put out before the first car's occupants), the earlier one is skipped (LiveSplit's skip split, " +
+				"the segment left without a time) and doesn't split later. Not the fires or the pass.",
+				firetru_levels);
 			tree.Add(firetru_fires, "Fires extinguished", false, null, firetru);
 			// The ASL's labels: the total so far, and which fire of which level it is
 			tree.Add(FireId(1), "1 fire extinguished (level 1 fire 1)", false, null, firetru_fires);
@@ -142,16 +183,18 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			w.AddVehicleModel();
 			w.AddScmGlobal("flag_player_on_mission", 409);
 			w.AddScmGlobal("flag_intro_mission_counter", 448);
+			// Not in the ASL: the stat of road vehicles the player destroyed (stat 122). Seen 2026-12-11: 1 more for each car CJ
+			// blew up, by shooting it or ramming it, and for none he didn't
+			w.Add("roadVehiclesDestroyed", GameAddresses.RoadVehiclesDestroyed);
 
 			// The ASL's "Mission Started for the first time": once per reset, like every split. Not the ASL: optionally only
-			// in Northeast Los Santos, the position read only then
+			// in CHC4A, the position read only then
 			engine.RegisterThread(Thread, firetru_started, () =>
 				!engine.Settings.IsEnabled(firetru_startedInNortheastLosSantos)
-				|| w.GetPosition("playerPosition").IsIn(NortheastLosSantos));
+				|| w.GetPosition("playerPosition").IsIn(Chc4a));
 
 			// Not in the ASL: getting into a Firetruck, whatever mission runs. Nothing is read while the setting is off, and
-			// each condition's watcher only in the tick CJ gets in with that condition on, so the shared intro chain counter
-			// is read as Ryder's and Big Smoke's checks read it at any other time.
+			// each option's watcher only in the tick CJ gets in, with that option on (HeldBackByOptions).
 			engine.AddCheck(() =>
 			{
 				SettingsSnapshot settings = engine.Settings;
@@ -160,13 +203,41 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				IntWatcher vehicle = w.Get("vehicleModel");
 				if (!vehicle.Changed || vehicle.Current != FireTruckModel)
 					return null;
-				if (settings.IsEnabled(firetru_fireTruckEnteredOffMission) && w.Get("flag_player_on_mission").Current != 0)
-					return HeldBack("on a mission");
-				if (settings.IsEnabled(firetru_fireTruckEnteredInNortheastLosSantos) && !w.GetPosition("playerPosition").IsIn(NortheastLosSantos))
-					return HeldBack("not in Northeast Los Santos");
-				if (settings.IsEnabled(firetru_fireTruckEnteredBeforeRyderPassed) && w.Get("flag_intro_mission_counter").Current >= RyderPassed)
-					return HeldBack("Ryder passed");
-				return firetru_fireTruckEntered;
+				string reason = HeldBackByOptions(settings, w, firetru_fireTruckEnteredOffMission, firetru_fireTruckEnteredBeforeRyderPassed);
+				if (reason == null && settings.IsEnabled(firetru_fireTruckEnteredInNortheastLosSantos) && !w.GetPosition("playerPosition").IsIn(Chc4a))
+					reason = "not in CHC4A";
+				return reason == null ? firetru_fireTruckEntered : HeldBack(firetru_fireTruckEntered, reason);
+			});
+
+			// Not in the ASL: CJ in a Firetruck coming into CHC4A, by driving in or by getting in there, after "Firetruck
+			// entered" so both come in that order when he gets in inside. While the setting is on, both watchers are read every
+			// tick, so the position's previous read is the last tick's.
+			engine.AddCheck(() =>
+			{
+				SettingsSnapshot settings = engine.Settings;
+				if (!settings.IsEnabled(firetru_fireTruckArrivedInChc4a))
+					return null;
+				IntWatcher vehicle = w.Get("vehicleModel");
+				PositionWatcher position = w.GetPosition("playerPosition");
+				if (vehicle.Current != FireTruckModel || !(position.Entered(Chc4a) || (vehicle.Changed && position.IsIn(Chc4a))))
+					return null;
+				string reason = HeldBackByOptions(settings, w, firetru_fireTruckArrivedInChc4aOffMission, firetru_fireTruckArrivedInChc4aBeforeRyderPassed);
+				return reason == null ? firetru_fireTruckArrivedInChc4a : HeldBack(firetru_fireTruckArrivedInChc4a, reason);
+			});
+
+			// Not in the ASL: a vehicle CJ destroys blowing up while he is in CHC4A. Nothing is read while the setting is off; the
+			// position and the options' watchers only in the tick the count rises. A save loaded with a higher count raises it
+			// too, but no save point is in CHC4A.
+			engine.AddCheck(() =>
+			{
+				SettingsSnapshot settings = engine.Settings;
+				if (!settings.IsEnabled(firetru_carDestroyedInChc4a))
+					return null;
+				IntWatcher destroyed = w.Get("roadVehiclesDestroyed");
+				if (!destroyed.Changed || destroyed.Current < destroyed.Old || !w.GetPosition("playerPosition").IsIn(Chc4a))
+					return null;
+				string reason = HeldBackByOptions(settings, w, firetru_carDestroyedInChc4aOffMission, firetru_carDestroyedInChc4aBeforeRyderPassed);
+				return reason == null ? firetru_carDestroyedInChc4a : HeldBack(firetru_carDestroyedInChc4a, reason);
 			});
 
 			// The ASL's order of reads
@@ -222,6 +293,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				armed = false;
 				carsSplit = 0;
 				carOccupantsSplit = 0;
+				orderPosition = 0;
 			}
 			int cars = CarsInLevel(level);
 			int carsOut = 0;
@@ -260,12 +332,39 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 		void SplitCars(SplitEngine engine, int level, int carsOut, int carOccupantsOut)
 		{
+			if (!engine.Settings.IsEnabled(firetru_enforceSplitOrder))
+			{
+				for (int n = carsSplit + 1; n <= carsOut; n++)
+					engine.TrySplit(CarId(level, n));
+				carsSplit = System.Math.Max(carsSplit, carsOut);
+				for (int n = carOccupantsSplit + 1; n <= carOccupantsOut; n++)
+					engine.TrySplit(CarOccupantsId(level, n));
+				carOccupantsSplit = System.Math.Max(carOccupantsSplit, carOccupantsOut);
+				return;
+			}
+
+			// The settings' order: car N at 2N - 1, its occupants at 2N. This tick's new ones go in that order; each first
+			// skips the places before it that haven't come, and one at or before the highest place so far was skipped then.
+			// The level completed comes after all of them, with the level's rise, so it never skips anything.
+			var places = new System.Collections.Generic.List<int>();
 			for (int n = carsSplit + 1; n <= carsOut; n++)
-				engine.TrySplit(CarId(level, n));
-			carsSplit = System.Math.Max(carsSplit, carsOut);
+				places.Add(2 * n - 1);
 			for (int n = carOccupantsSplit + 1; n <= carOccupantsOut; n++)
-				engine.TrySplit(CarOccupantsId(level, n));
+				places.Add(2 * n);
+			carsSplit = System.Math.Max(carsSplit, carsOut);
 			carOccupantsSplit = System.Math.Max(carOccupantsSplit, carOccupantsOut);
+			places.Sort();
+			foreach (int place in places)
+			{
+				if (place <= orderPosition)
+					continue;
+				for (int skipped = orderPosition + 1; skipped < place; skipped++)
+					engine.TrySkip(OrderId(level, skipped));
+				engine.TrySplit(OrderId(level, place));
+				orderPosition = place;
+			}
 		}
+
+		static string OrderId(int level, int place) => place % 2 == 1 ? CarId(level, (place + 1) / 2) : CarOccupantsId(level, place / 2);
 	}
 }

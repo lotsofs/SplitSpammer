@@ -19,7 +19,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and in the wider area, the start held back outside Northeast Los Santos, and a fail mid-level | Medium |
+| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside CHC4A, arriving in CHC4A in a Firetruck, a car destroyed in CHC4A, the start held back outside CHC4A, "Enforce splitting order" skipping a split in LiveSplit, and a fail mid-level | Medium |
 
 ## Porting groundwork — [Groundwork.md](Groundwork.md)
 
@@ -199,7 +199,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [GFS](Other.md#gfs--girlfriends) | Other | Build the girlfriend splits from the dead code: number acquired, killed, half and full progress | Low |
 | [HND](Other.md#hnd--100-percent-achieved) | Other | Build "100% Achieved" from the dead code, on `$802` | Low |
 | [PLF](Other.md#plf--plane-flight) | Other | Build "Plane Flight" from the dead code, on the `planes` thread | Low |
-| [RSK](Other.md#rsk--route-split-skipping) | Splitting | Port route split skipping: an engine skip mode (`SkipSplit` in place of `Split`) and the GI > LS > HP > C > RUS > RTF trigger on chain counters instead of `vars.Passed` | Low |
+| [RSK](Other.md#rsk--route-split-skipping) | Splitting | Port route split skipping: a skip mode on the engine's existing skip (`TrySkip`, every split skipped while set) and the GI > LS > HP > C > RUS > RTF trigger on chain counters instead of `vars.Passed` | Low |
 
 ## Project — [Project.md](Project.md)
 

@@ -19,7 +19,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		readonly SplitEngine engine;
 		readonly Func<int> resetCount;
 		readonly Func<TimerPhase> phase;
-		readonly Action<TimerActions> act;
+		readonly Action<TimerAction> act;
 		readonly Thread thread;
 		volatile bool stop;
 		int seenResets;
@@ -27,7 +27,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// <param name="resetCount">Counts the timer resets, raised on any thread; the poller resets the engine when it changes</param>
 		/// <param name="phase">The timer's phase. Read on the poll thread; a value a frame old is harmless, every condition is an edge.</param>
 		/// <param name="act">Sends the tick's actions to the timer. Called on the poll thread, so it has to post to the UI thread itself.</param>
-		public EnginePoller(IGameReader reader, SplitEngine engine, Func<int> resetCount, Func<TimerPhase> phase, Action<TimerActions> act)
+		public EnginePoller(IGameReader reader, SplitEngine engine, Func<int> resetCount, Func<TimerPhase> phase, Action<TimerAction> act)
 		{
 			this.reader = reader;
 			this.engine = engine;
@@ -62,9 +62,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 						seenResets = resets;
 						engine.Reset();
 					}
-					TimerActions actions = engine.Tick(phase());
-					if (actions != TimerActions.None)
-						act(actions);
+					TimerAction action = engine.Tick(phase());
+					if (action != TimerAction.None)
+						act(action);
 				}
 				catch (Exception ex)
 				{

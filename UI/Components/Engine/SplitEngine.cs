@@ -6,14 +6,18 @@ using System.Diagnostics;
 
 namespace LiveSplit.UI.Components.SplitSpammer
 {
-	/// <summary>What a tick asks the timer to do, in this order: Reset, then Start, then Split.</summary>
-	[Flags]
-	public enum TimerActions
+	/// <summary>What a tick asks the timer to do: one of these, never more.</summary>
+	public enum TimerAction
 	{
-		None = 0,
-		Reset = 1,
-		Start = 2,
-		Split = 4,
+		None,
+		Reset,
+		Start,
+		/// <summary>Reset, then start: a new game while the timer runs.</summary>
+		Restart,
+		/// <summary>Split the segment of <see cref="SplitEngine.LastSplitId"/>.</summary>
+		Split,
+		/// <summary>Not the ASL: skip the segment of <see cref="SplitEngine.LastSplitId"/> (LiveSplit's skip split).</summary>
+		Skip,
 	}
 
 	/// <summary>
@@ -38,7 +42,24 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		readonly List<Func<bool>> startChecks = new List<Func<bool>>();
 		readonly List<Func<bool>> resetChecks = new List<Func<bool>>();
 		readonly HashSet<string> done = new HashSet<string>();
-		readonly Queue<string> queue = new Queue<string>();
+		// What the timer is still to be told, one entry per tick
+		readonly Queue<TimerEntry> queue = new Queue<TimerEntry>();
+
+		// A split, or (not the ASL) a skip, of the segment with this id
+		readonly struct TimerEntry
+		{
+			public readonly string Id;
+			public readonly bool Skip;
+
+			TimerEntry(string id, bool skip)
+			{
+				Id = id;
+				Skip = skip;
+			}
+
+			public static TimerEntry Split(string id) => new TimerEntry(id, false);
+			public static TimerEntry SkipSplit(string id) => new TimerEntry(id, true);
+		}
 		// The ASL's vars.significantThreads and vars.missionNames: a thread or a marker text, and the split id it splits
 		// (null or empty for none); a thread's split can have a condition
 		readonly Dictionary<string, string> threads = new Dictionary<string, string>();
@@ -58,7 +79,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// <summary>The settings in effect, for the modules' checks.</summary>
 		public SettingsSnapshot Settings => settings();
 
-		/// <summary>The split id handed out by the latest tick that asked for a split.</summary>
+		/// <summary>The split id handed out by the latest tick that asked for a split or a skip.</summary>
 		public string LastSplitId { get; private set; }
 
 		readonly RunningScripts scripts = new RunningScripts();
@@ -181,8 +202,31 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				return false;
 			}
 			lastSplitMs = now;
-			queue.Enqueue(id);
+			queue.Enqueue(TimerEntry.Split(id));
 			DebugOutput.Write("split: " + id);
+			return true;
+		}
+
+		/// <summary>
+		/// Not the ASL: queues a skip (LiveSplit's skip split: the segment is left without a time and the timer moves on), for
+		/// a split that is no longer wanted because a later one in the splits file came first. The id counts as done, so it
+		/// never splits afterwards. A disabled id has no segment, so it is only marked done. A skip neither waits for nor
+		/// starts the double-split cooldown, or the split that follows it would be dropped.
+		/// </summary>
+		public bool TrySkip(string id)
+		{
+			if (!done.Add(id))
+			{
+				DebugOutput.Write("skip prevented (already done): " + id);
+				return false;
+			}
+			if (!settings().IsEnabled(id))
+			{
+				DebugOutput.Write("skip prevented (disabled in settings): " + id);
+				return false;
+			}
+			queue.Enqueue(TimerEntry.SkipSplit(id));
+			DebugOutput.Write("skip: " + id);
 			return true;
 		}
 
@@ -225,17 +269,17 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// One step, in the ASL runtime's order: while the timer runs, the reset checks and, if none fires, the split
 		/// checks; then, if the timer is not running (or was just reset), the start checks. Nothing while it has ended.
 		/// </summary>
-		public TimerActions Tick(TimerPhase phase)
+		public TimerAction Tick(TimerPhase phase)
 		{
 			Watchers.NewTick();
 			if (reader.Status != GameStatus.Found)
 			{
 				// What is read next comes from another game, or from one that went on without us
 				Watchers.NewContext();
-				return TimerActions.None;
+				return TimerAction.None;
 			}
 
-			TimerActions actions = TimerActions.None;
+			bool reset = false;
 			if (phase == TimerPhase.Running || phase == TimerPhase.Paused)
 			{
 				if (Any(resetChecks))
@@ -243,17 +287,23 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					// Clear now rather than when LiveSplit's reset event comes back round, so nothing from before the reset
 					// survives into the ticks in between
 					Reset();
-					actions |= TimerActions.Reset;
+					reset = true;
 					phase = TimerPhase.NotRunning;
 				}
-				else if (TickSplit())
-				{
-					actions |= TimerActions.Split;
-				}
+				else if (TickSplit(out bool skip))
+					return skip ? TimerAction.Skip : TimerAction.Split;
 			}
 			if (phase == TimerPhase.NotRunning && Any(startChecks))
-				actions |= TimerActions.Start;
-			return actions;
+			{
+				DebugOutput.Write(reset ? "timer: restart (reset, then start)" : "timer: start");
+				return reset ? TimerAction.Restart : TimerAction.Start;
+			}
+			if (reset)
+			{
+				DebugOutput.Write("timer: reset");
+				return TimerAction.Reset;
+			}
+			return TimerAction.None;
 		}
 
 		// Every check runs, so the watchers they read are read every tick; any true wins
@@ -275,8 +325,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			return result;
 		}
 
-		bool TickSplit()
+		bool TickSplit(out bool skip)
 		{
+			skip = false;
 			// Nothing splits in the main menu, or just after loading a save. The queue waits.
 			// All three are read before any test, as the ASL does: a condition that skipped a read would change that
 			// watcher's Old, and the checks (which share the watchers) would see a change the ASL does not.
@@ -335,10 +386,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				Watchers.NewContext();
 			}
 
-			// One split per tick, so splits that happen together reach the timer one after the other
+			// One split (or skip) per tick, so splits that happen together reach the timer one after the other
 			if (queue.Count == 0)
 				return false;
-			LastSplitId = queue.Dequeue();
+			TimerEntry next = queue.Dequeue();
+			LastSplitId = next.Id;
+			skip = next.Skip;
 			return true;
 		}
 

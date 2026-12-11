@@ -77,18 +77,30 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 		void State_OnReset(object sender, TimerPhase e) => Interlocked.Increment(ref resets);
 
-		// Runs on the poll thread. TimerModel and the timer's events belong to the UI thread, so the actions are posted
-		// there and run in order: reset, start, split.
-		void ActOnUiThread(TimerActions actions)
+		// Runs on the poll thread. TimerModel and the timer's events belong to the UI thread, so the action is posted there.
+		void ActOnUiThread(TimerAction action)
 		{
 			Action run = () =>
 			{
-				if ((actions & TimerActions.Reset) != 0)
-					timerModel.Reset();
-				if ((actions & TimerActions.Start) != 0)
-					timerModel.Start();
-				if ((actions & TimerActions.Split) != 0)
-					timerModel.Split();
+				switch (action)
+				{
+					case TimerAction.Reset:
+						timerModel.Reset();
+						break;
+					case TimerAction.Start:
+						timerModel.Start();
+						break;
+					case TimerAction.Restart:
+						timerModel.Reset();
+						timerModel.Start();
+						break;
+					case TimerAction.Split:
+						timerModel.Split();
+						break;
+					case TimerAction.Skip:
+						timerModel.SkipSplit();
+						break;
+				}
 			};
 			if (uiContext != null)
 				uiContext.Post(_ => run(), null);

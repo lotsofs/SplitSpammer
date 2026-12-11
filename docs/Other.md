@@ -134,7 +134,7 @@ The ASL registers a root node "Split Skipping" (off), with the route "GI > LS > 
 
 **Evidence:** read 2026-11-15 (`split`, the dead "Non-Linear Split Skipping" settings and the end of `#region Splits OLDDDDD`).
 
-**Plan:** add a skip mode to the engine (a timer action that calls `TimerModel.SkipSplit` on the UI thread in place of `Split`, cleared by a reset), the settings at the root as in the ASL, and the trigger on thread changes (the `thread` watcher) with the chain counters in place of `vars.Passed` (Los Sepulcros passed: Sweet counter 9 or more; Gray Imports: C.R.A.S.H. counter 2 or more; House Party's cutscene: OG Loc counter 4 or more). Port the other routes only if someone asks.
+**Plan:** the engine already skips one split at a time (`engine.TrySkip`, a queued skip that calls `TimerModel.SkipSplit` on the UI thread, added 2026-11-19 for Firefighter's enforced order); add a skip mode on top of it (while set, `TrySplit` queues a skip in place of a split; cleared by a reset), the settings at the root as in the ASL, and the trigger on thread changes (the `thread` watcher) with the chain counters in place of `vars.Passed` (Los Sepulcros passed: Sweet counter 9 or more; Gray Imports: C.R.A.S.H. counter 2 or more; House Party's cutscene: OG Loc counter 4 or more). Port the other routes only if someone asks.
 
 **Verify:** tests with a fake reader: skipping starts and stops at the right thread changes and turns splits into skips; in LiveSplit, the deviation from the route.
 

@@ -59,7 +59,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public void AddChecks(SplitEngine engine)
 		{
 			WatcherSet w = engine.Watchers;
-			Mission.Register(engine);
+			// After a fail, the retry splits its own marker and start below, so the first ones are no longer tried
+			Mission.Register(engine, intro2_failed);
 
 			// The intro chain's counter: 1 once Big Smoke is passed, 2 once Ryder is
 			w.AddScmGlobal("flag_intro_mission_counter", 448);
@@ -111,9 +112,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				IntWatcher failed = w.Get("can_skip_smoking_cutscene");
 				if (failed.Changed && failed.Current == 1)
 					return intro2_failed;
-				// The engine has cleared the last started mission after the fail, so the thread step tries intro2_started again
-				// (already done, not split) before this check runs. After a fail in this run, where the ASL tests the fail flag,
-				// which is saved: it split this on starting Ryder in a save in which Ryder was failed before.
+				// The engine has cleared the last started mission after the fail, so the thread step would try intro2_started
+				// again; after a fail it doesn't (Register). After a fail in this run, where the ASL tests the fail flag, which
+				// is saved: it split this on starting Ryder in a save in which Ryder was failed before.
 				StringWatcher thread = w.GetString("thread");
 				IntWatcher missionActive = w.Get("flag_player_on_menace_mission");
 				if (thread.Changed && thread.Current == Mission.Thread && engine.IsDone(intro2_failed) && missionActive.Current == 0)

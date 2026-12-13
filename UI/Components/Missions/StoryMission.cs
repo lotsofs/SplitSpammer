@@ -52,10 +52,14 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// In AddChecks: the thread splits the start and becomes the last started mission; the marker text splits the marker,
 		/// or, when the text never appears, the thread starting just after $ONMISSION rose (SplitEngine.RegisterMissionMarker).
 		/// </summary>
-		public void Register(SplitEngine engine)
+		/// <param name="failedId">For a mission whose retry has marker and start splits of its own: once this id is done, the
+		/// first marker and start are no longer tried (SplitEngine.RetireAfter)</param>
+		public void Register(SplitEngine engine, string failedId = null)
 		{
 			engine.RegisterThread(Thread, StartedId);
 			engine.RegisterMissionMarker(Thread, MarkerText, MarkerEnteredId);
+			if (failedId != null)
+				engine.RetireAfter(failedId, MarkerEnteredId, StartedId);
 		}
 
 		/// <summary>

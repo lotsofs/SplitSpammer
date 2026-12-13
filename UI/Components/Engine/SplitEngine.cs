@@ -1,5 +1,4 @@
 using LiveSplit.Model;
-using LiveSplit.Options;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -64,6 +63,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// (null or empty for none); a thread's split can have a condition
 		readonly Dictionary<string, string> threads = new Dictionary<string, string>();
 		readonly Dictionary<string, Func<bool>> threadSplitConditions = new Dictionary<string, Func<bool>>();
+		// Not the ASL: a split id the thread and marker steps stop trying once this other id is done (a mission's first
+		// marker and start, once it has failed)
+		readonly Dictionary<string, string> retiredAfter = new Dictionary<string, string>();
 		readonly Dictionary<string, string> missionNames = new Dictionary<string, string>();
 		// Not the ASL: a story mission's thread and its marker text, for the marker entered without its text (ThreadStep)
 		readonly Dictionary<string, string> threadMarkers = new Dictionary<string, string>();
@@ -165,6 +167,25 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		}
 
 		/// <summary>
+		/// Not the ASL: once <paramref name="afterId"/> is done, the thread and marker steps no longer try these ids, nor
+		/// log them as already done. For a mission's first marker and start after it has failed, when its retry has splits
+		/// of its own. <see cref="MarkerEnteredThisTick"/> is still set.
+		/// </summary>
+		public void RetireAfter(string afterId, params string[] ids)
+		{
+			foreach (string id in ids)
+				retiredAfter.Add(id, afterId);
+		}
+
+		// The split the thread and marker steps try: none for no id or a retired one
+		void TryStepSplit(string id)
+		{
+			if (string.IsNullOrEmpty(id) || (retiredAfter.TryGetValue(id, out string afterId) && IsDone(afterId)))
+				return;
+			TrySplit(id);
+		}
+
+		/// <summary>
 		/// Adds a split check: it reads watchers and calls TrySplit itself, or returns a split id (or null) for the engine
 		/// to try. Checks run in the order they were added, only while the timer runs.
 		/// </summary>
@@ -186,24 +207,24 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// Every call is logged, so the trace shows which splits happen, and why one didn't reach the timer
 			if (!done.Add(id))
 			{
-				DebugOutput.Write("split prevented (already done): " + id);
+				TraceLog.Write("split prevented (already done): " + id);
 				return false;
 			}
 			SettingsSnapshot snapshot = settings();
 			if (!snapshot.IsEnabled(id))
 			{
-				DebugOutput.Write("split prevented (disabled in settings): " + id);
+				TraceLog.Write("split prevented (disabled in settings): " + id);
 				return false;
 			}
 			long now = nowMs();
 			if (snapshot.IsEnabled(DoubleSplitSetting) && lastSplitMs.HasValue && now - lastSplitMs.Value < DoubleSplitCooldownMs)
 			{
-				DebugOutput.Write("split prevented (double split prevention): " + id);
+				TraceLog.Write("split prevented (double split prevention): " + id);
 				return false;
 			}
 			lastSplitMs = now;
 			queue.Enqueue(TimerEntry.Split(id));
-			DebugOutput.Write("split: " + id);
+			TraceLog.Write("split: " + id);
 			return true;
 		}
 
@@ -217,16 +238,16 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		{
 			if (!done.Add(id))
 			{
-				DebugOutput.Write("skip prevented (already done): " + id);
+				TraceLog.Write("skip prevented (already done): " + id);
 				return false;
 			}
 			if (!settings().IsEnabled(id))
 			{
-				DebugOutput.Write("skip prevented (disabled in settings): " + id);
+				TraceLog.Write("skip prevented (disabled in settings): " + id);
 				return false;
 			}
 			queue.Enqueue(TimerEntry.SkipSplit(id));
-			DebugOutput.Write("skip: " + id);
+			TraceLog.Write("skip: " + id);
 			return true;
 		}
 
@@ -295,12 +316,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			}
 			if (phase == TimerPhase.NotRunning && Any(startChecks))
 			{
-				DebugOutput.Write(reset ? "timer: restart (reset, then start)" : "timer: start");
+				TraceLog.Write(reset ? "timer: restart (reset, then start)" : "timer: start");
 				return reset ? TimerAction.Restart : TimerAction.Start;
 			}
 			if (reset)
 			{
-				DebugOutput.Write("timer: reset");
+				TraceLog.Write("timer: reset");
 				return TimerAction.Reset;
 			}
 			return TimerAction.None;
@@ -319,7 +340,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				}
 				catch (Exception ex)
 				{
-					Log.Error(ex);
+					TraceLog.Error(ex);
 				}
 			}
 			return result;
@@ -360,7 +381,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			}
 			catch (Exception ex)
 			{
-				Log.Error(ex);
+				TraceLog.Error(ex);
 			}
 
 			foreach (Func<string> check in checks)
@@ -374,14 +395,14 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				catch (Exception ex)
 				{
 					// One broken check mustn't stop the others
-					Log.Error(ex);
+					TraceLog.Error(ex);
 				}
 			}
 
 			// After the checks, so they still saw the mission in the tick it ended. Only on a good read of the list.
 			if (scriptsRead && LastStartedMission != "" && !scripts.Contains(LastStartedMission))
 			{
-				DebugOutput.Write("last started mission ended: " + LastStartedMission);
+				TraceLog.Write("last started mission ended: " + LastStartedMission);
 				LastStartedMission = "";
 				Watchers.NewContext();
 			}
@@ -408,9 +429,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			{
 				// A start already done only says so: its condition isn't tested (nor its watchers read)
 				if (IsDone(id) || !threadSplitConditions.TryGetValue(thread.Current, out Func<bool> splitIf) || splitIf())
-					TrySplit(id);
+					TryStepSplit(id);
 				else
-					DebugOutput.Write("split held back (its condition is not met): " + id);
+					TraceLog.Write("split held back (its condition is not met): " + id);
 			}
 			LastStartedMission = thread.Current;
 			Watchers.NewContext();
@@ -422,13 +443,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			StringWatcher text = Watchers.GetString("missionStartText");
 			if (!text.Changed)
 				return;
-			DebugOutput.Write($"missionStartText: {Quote(text.Old)} -> {Quote(text.Current)}");
+			TraceLog.Write($"missionStartText: {Quote(text.Old)} -> {Quote(text.Current)}");
 			if (string.IsNullOrEmpty(text.Current) || !missionNames.TryGetValue(text.Current, out string id))
 				return;
 			markerTextSeen = true;
 			MarkerEnteredThisTick = text.Current;
-			if (!string.IsNullOrEmpty(id))
-				TrySplit(id);
+			TryStepSplit(id);
 		}
 
 		// Not the ASL. Every marker script, as its marker is entered, sets $ONMISSION to 1 and shows the mission's title in
@@ -448,10 +468,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				return;
 			markerTextSeen = true;
 			MarkerEnteredThisTick = text;
-			DebugOutput.Write("marker text not seen; marker entered from $ONMISSION: " + text);
-			string id = missionNames[text];
-			if (!string.IsNullOrEmpty(id))
-				TrySplit(id);
+			TraceLog.Write("marker text not seen; marker entered from $ONMISSION: " + text);
+			TryStepSplit(missionNames[text]);
 		}
 
 		static string Quote(string text) => text == null ? "null" : "\"" + text + "\"";

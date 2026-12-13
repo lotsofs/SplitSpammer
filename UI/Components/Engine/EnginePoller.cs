@@ -1,5 +1,4 @@
 using LiveSplit.Model;
-using LiveSplit.Options;
 using System;
 using System.Diagnostics;
 using System.Threading;
@@ -68,7 +67,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				}
 				catch (Exception ex)
 				{
-					Log.Error(ex);
+					TraceLog.Error(ex);
 				}
 				long wait = TickMs - (clock.ElapsedMilliseconds - started);
 				if (wait > 0)
@@ -86,7 +85,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			}
 			catch (Exception ex)
 			{
-				Log.Error(ex);
+				TraceLog.Error(ex);
 			}
 		}
 	}

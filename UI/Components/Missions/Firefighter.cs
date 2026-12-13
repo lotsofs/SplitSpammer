@@ -32,23 +32,34 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// Ryder is passed when the intro chain's counter reaches this
 		const int RyderPassed = 2;
 
-		// Zone CHC4A, at any height, from the game's zone array (2026-11-19). Its neighbours, from the zones crossed on the
-		// runs: East Beach (EBE1) south of y -1120, CHC4B west of x 2747, and north of y -945 the strip no district covers
-		// (zone LA), up to Red County at y -768. Until 2026-11-19 the area options also took in that strip and as much again
-		// to the south; arriving in CHC4A has a split of its own now, so the box is the zone itself.
-		static readonly Box Chc4a = Box.Between(2747, -1120, 2959, -945);
-		const string Chc4aDescription = "Las Colinas zone CHC4A, the eastern end of Las Colinas: north of East Beach, east of zone CHC4B and south of the empty strip up to Red County (x 2747 to 2959, y -1120 to -945)";
+		// Zone CHC4A and north of it, at any height. The zone, from the game's zone array (2026-11-19), is x 2747..2959,
+		// y -1120..-945; its neighbours, from the zones crossed on the runs: East Beach (EBE1) south, CHC4B west, and north
+		// the strip no district covers (zone LA) up to Red County (zone RED) at y -768. The box goes on north to y -600:
+		// the user started the mission in a Firetruck at (2859, -717), in Red County, read from the game 2026-12-12.
+		static readonly Box Chc4aArea = Box.Between(2747, -1120, 2959, -600);
+		const string Chc4aDescription = "the CHC4A area: Las Colinas zone CHC4A, the eastern end of Las Colinas, and north of it into Red County (x 2747 to 2959, y -1120 to -600)";
 		const string Chc4aTooltip = "Only in " + Chc4aDescription + ".";
-		const string Chc4aLabel = "...in Las Colinas (CHC4A)";
+		const string Chc4aLabel = "...in the CHC4A area";
 		const string HeldBackTooltip = " Otherwise it doesn't split, and a later one still can.";
 		const string OffMissionLabel = "...while not on a mission";
 		const string OffMissionTooltip = "Only while no mission is running." + HeldBackTooltip;
 		const string BeforeRyderLabel = "...before passing Ryder";
 		const string BeforeRyderTooltip = "Only until Ryder is passed.";
 
+		// Whether CJ is in the CHC4A area; when he isn't, logs where he was as the event happened, so a held-back split
+		// shows how far out he was
+		static bool InChc4aArea(WatcherSet w, string when)
+		{
+			PositionWatcher position = w.GetPosition("playerPosition");
+			if (position.IsIn(Chc4aArea))
+				return true;
+			TraceLog.Write($"outside the CHC4A area when {when}: CJ at " + (position.HasValue ? position.Current.ToString() : "no position"));
+			return false;
+		}
+
 		static string HeldBack(string id, string reason)
 		{
-			DebugOutput.Write($"split held back ({reason}): {id}");
+			TraceLog.Write($"split held back ({reason}): {id}");
 			return null;
 		}
 
@@ -108,12 +119,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// The id still says Northeast Los Santos, from when the area was wider, so saved layouts keep the choice
 			tree.Add(firetru_fireTruckEnteredInNortheastLosSantos, Chc4aLabel, false, Chc4aTooltip + HeldBackTooltip, firetru_fireTruckEntered);
 			tree.Add(firetru_fireTruckEnteredBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_fireTruckEntered);
-			tree.Add(firetru_fireTruckArrivedInChc4a, "Arriving in CHC4A in a Firetruck", false,
-				"When CJ, in a Firetruck, enters " + Chc4aDescription + ". Getting into one inside CHC4A counts too, in the same moment as \"Firetruck entered\".",
+			tree.Add(firetru_fireTruckArrivedInChc4a, "Arriving in the CHC4A area in a Firetruck", false,
+				"When CJ, in a Firetruck, enters " + Chc4aDescription + ". Getting into one inside the area counts too, in the same moment as \"Firetruck entered\".",
 				firetru);
 			tree.Add(firetru_fireTruckArrivedInChc4aOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_fireTruckArrivedInChc4a);
 			tree.Add(firetru_fireTruckArrivedInChc4aBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_fireTruckArrivedInChc4a);
-			tree.Add(firetru_carDestroyedInChc4a, "Car destroyed in CHC4A", false,
+			tree.Add(firetru_carDestroyedInChc4a, "Car destroyed in the CHC4A area", false,
 				"When a vehicle CJ destroys blows up while he is in " + Chc4aDescription + ". Any car, bike or other road vehicle, counted by the game's stat of road vehicles destroyed.",
 				firetru);
 			tree.Add(firetru_carDestroyedInChc4aOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_carDestroyedInChc4a);
@@ -188,10 +199,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			w.Add("roadVehiclesDestroyed", GameAddresses.RoadVehiclesDestroyed);
 
 			// The ASL's "Mission Started for the first time": once per reset, like every split. Not the ASL: optionally only
-			// in CHC4A, the position read only then
+			// in the CHC4A area, the position read only then; where CJ was is logged before the engine's "held back" line
 			engine.RegisterThread(Thread, firetru_started, () =>
 				!engine.Settings.IsEnabled(firetru_startedInNortheastLosSantos)
-				|| w.GetPosition("playerPosition").IsIn(Chc4a));
+				|| InChc4aArea(w, "the mission started"));
 
 			// Not in the ASL: getting into a Firetruck, whatever mission runs. Nothing is read while the setting is off, and
 			// each option's watcher only in the tick CJ gets in, with that option on (HeldBackByOptions).
@@ -204,12 +215,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				if (!vehicle.Changed || vehicle.Current != FireTruckModel)
 					return null;
 				string reason = HeldBackByOptions(settings, w, firetru_fireTruckEnteredOffMission, firetru_fireTruckEnteredBeforeRyderPassed);
-				if (reason == null && settings.IsEnabled(firetru_fireTruckEnteredInNortheastLosSantos) && !w.GetPosition("playerPosition").IsIn(Chc4a))
-					reason = "not in CHC4A";
+				if (reason == null && settings.IsEnabled(firetru_fireTruckEnteredInNortheastLosSantos) && !InChc4aArea(w, "the Firetruck was entered"))
+					reason = "not in the CHC4A area";
 				return reason == null ? firetru_fireTruckEntered : HeldBack(firetru_fireTruckEntered, reason);
 			});
 
-			// Not in the ASL: CJ in a Firetruck coming into CHC4A, by driving in or by getting in there, after "Firetruck
+			// Not in the ASL: CJ in a Firetruck coming into the CHC4A area, by driving in or by getting in there, after "Firetruck
 			// entered" so both come in that order when he gets in inside. While the setting is on, both watchers are read every
 			// tick, so the position's previous read is the last tick's.
 			engine.AddCheck(() =>
@@ -219,22 +230,22 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					return null;
 				IntWatcher vehicle = w.Get("vehicleModel");
 				PositionWatcher position = w.GetPosition("playerPosition");
-				if (vehicle.Current != FireTruckModel || !(position.Entered(Chc4a) || (vehicle.Changed && position.IsIn(Chc4a))))
+				if (vehicle.Current != FireTruckModel || !(position.Entered(Chc4aArea) || (vehicle.Changed && position.IsIn(Chc4aArea))))
 					return null;
 				string reason = HeldBackByOptions(settings, w, firetru_fireTruckArrivedInChc4aOffMission, firetru_fireTruckArrivedInChc4aBeforeRyderPassed);
 				return reason == null ? firetru_fireTruckArrivedInChc4a : HeldBack(firetru_fireTruckArrivedInChc4a, reason);
 			});
 
-			// Not in the ASL: a vehicle CJ destroys blowing up while he is in CHC4A. Nothing is read while the setting is off; the
-			// position and the options' watchers only in the tick the count rises. A save loaded with a higher count raises it
-			// too, but no save point is in CHC4A.
+			// Not in the ASL: a vehicle CJ destroys blowing up while he is in the CHC4A area. Nothing is read while the setting is
+			// off; the position and the options' watchers only in the tick the count rises. A save loaded with a higher count
+			// raises it too, so a save point in the area would split; none is known there.
 			engine.AddCheck(() =>
 			{
 				SettingsSnapshot settings = engine.Settings;
 				if (!settings.IsEnabled(firetru_carDestroyedInChc4a))
 					return null;
 				IntWatcher destroyed = w.Get("roadVehiclesDestroyed");
-				if (!destroyed.Changed || destroyed.Current < destroyed.Old || !w.GetPosition("playerPosition").IsIn(Chc4a))
+				if (!destroyed.Changed || destroyed.Current < destroyed.Old || !w.GetPosition("playerPosition").IsIn(Chc4aArea))
 					return null;
 				string reason = HeldBackByOptions(settings, w, firetru_carDestroyedInChc4aOffMission, firetru_carDestroyedInChc4aBeforeRyderPassed);
 				return reason == null ? firetru_carDestroyedInChc4a : HeldBack(firetru_carDestroyedInChc4a, reason);

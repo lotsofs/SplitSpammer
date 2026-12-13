@@ -19,7 +19,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside CHC4A, arriving in CHC4A in a Firetruck, a car destroyed in CHC4A, the start held back outside CHC4A, "Enforce splitting order" skipping a split in LiveSplit, and a fail mid-level | Medium |
+| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled, and its retry not trying the first marker and start; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside the CHC4A area, arriving in the area by driving in from GAN1, a car destroyed outside it, the arrival's and car's options, a start in Red County north of CHC4A splitting, and a fail mid-level | Medium |
 
 ## Porting groundwork — [Groundwork.md](Groundwork.md)
 

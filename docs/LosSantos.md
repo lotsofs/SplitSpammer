@@ -2,23 +2,9 @@
 
 Detail for the Los Santos rows of [TODO.md](TODO.md): the live ASL's Los Santos missions after In the Beginning, one item each, in the ASL's order.
 
-Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc`, `LS_Crash`, `LS_Ryder`, `LS_Cesar`, `LS_Final`) is added to `SettingsTree.Build` by its first port. Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
+Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Smoke`, `LS_Ogloc`, `LS_Crash`, `LS_Ryder`, `LS_Cesar`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet` is there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
-
-## TUT — Tagging up Turf
-
-The ASL's region "Tagging up Turf": thread `sweet1`, Sweet counter 0 to 1, settings `tut` (on, with the tooltip naming the tags involved) with marker, start, events (intro end, Sweet's tag cutscene end, entering the car after the first group of tags, leaving it before the second, approaching the gang members, entering the car after the second group, the ending cutscene) and the pass. After the progress check it reads the dialogue block (0 to 4 intro end, 4 to 6 final cutscene), returns while that block is 0 (a failsafe for a restarted mission), then the help flags in the ASL's order.
-
-Watchers: `$452` (`flag_sweet_mission_counter`), and the candidates `40@` `played_mission_audio_sweet1`, `46@` `gang_hassle`, `48@` `sweet1_cell_index_end`, `58@` `help_for_tagging`, `65@` `played_last_line_of_audio` (`48@` and `58@` confirmed in `reference\README.md`). Shares `40@` with Ryder (`intro2_chat_switch`, ported), `46@` with Big Smoke (`intro1_chat_switch`, ported), `48@` with NAK.
-
-**Evidence:** read 2026-11-15, region "Tagging up Turf". It is the ASL repo's example for its defect STL (`58@` going stale after leaving and re-entering the mission), which the engine fixes (a read after a gap across a new context counts as unchanged).
-
-**Plan:** as porting.md. Adds the `LS_Sweet` node.
-
-**Verify:** the comparison passes; in LiveSplit, each event, and the STL scenario: no split on returning to the mission, and the split still comes when the car is entered after the third tag.
-
-**Docs when done:** as porting.md, step 7.
 
 ## CTH — Cleaning the Hood
 
@@ -52,7 +38,7 @@ Watchers: `$452`, candidate `79@` `sweet3_chat_switch`.
 
 The ASL's region "Nines and AK's": thread `sweet2`, Sweet counter 3 to 4, settings `naak` (on) with marker, start, intro end, the three bottle-shooting rounds (start, and each bottle shot: one in round 1, three in round 2, five in round 3), the cutscene after blowing up the Tampa (start, end), Sweet's phone call, entering and leaving the clothing store, and the pass. Reads the dialogue block (1, 2, 3), the dialogue length (0 to 8 is the intro end), then, while combat is active, Smoke's action counter (0, 3, 6 tells the round) and the bottles shot, building the id from both; then the interior only while the dialogue block is 3 (0 to 15 enter, 15 to 0 leave).
 
-Watchers: `$452`, candidates `36@` `tag_target_counter`, `39@` `sweet2_chat_switch`, `48@` `sweet2_cell_index_end`, `62@` `smoke_shots_off`, `64@` `Return_Progress`, `86@` `new_visible_area`. Shares `36@` with TRK and `48@` with TUT.
+Watchers: `$452`, candidates `36@` `tag_target_counter`, `39@` `sweet2_chat_switch`, `48@` `sweet2_cell_index_end`, `62@` `smoke_shots_off`, `64@` `Return_Progress`, `86@` `new_visible_area`. Shares `36@` with TRK and `48@` with Tagging up Turf (ported).
 
 **Evidence:** read 2026-11-15, region "Nines and AK's". Defects: the round 2 start setting is labelled "Bottleshooter round 1 started"; the bottle ids are built from the counter, so a count above the round's bottles names a setting that does not exist (porting.md, step 3).
 

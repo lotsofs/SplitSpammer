@@ -53,7 +53,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			PositionWatcher position = w.GetPosition("playerPosition");
 			if (position.IsIn(Chc4aArea))
 				return true;
-			TraceLog.Write($"outside the CHC4A area when {when}: CJ at " + (position.HasValue ? position.Current.ToString() : "no position"));
+			TraceLog.Write($"unmet condition: outside the CHC4A area when {when}: CJ at " + (position.HasValue ? position.Current.ToString() : "no position"));
 			return false;
 		}
 
@@ -65,13 +65,28 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 		// The options the Firetruck splits share, tested in the tick the event happens: each watcher is read only then, and
 		// only with its option on, so the shared intro chain counter is read as Ryder's and Big Smoke's checks read it at any
-		// other time. The reason it is held back, or null.
+		// other time. The reason it is held back, or null; an unmet condition is logged with the value behind it, as the CHC4A
+		// area's is.
 		static string HeldBackByOptions(SettingsSnapshot settings, WatcherSet w, string offMissionId, string beforeRyderId)
 		{
-			if (settings.IsEnabled(offMissionId) && w.Get("flag_player_on_mission").Current != 0)
-				return "on a mission";
-			if (settings.IsEnabled(beforeRyderId) && w.Get("flag_intro_mission_counter").Current >= RyderPassed)
-				return "Ryder passed";
+			if (settings.IsEnabled(offMissionId))
+			{
+				int onMission = w.Get("flag_player_on_mission").Current;
+				if (onMission != 0)
+				{
+					TraceLog.Write($"unmet condition: on a mission ($ONMISSION is {onMission})");
+					return "on a mission";
+				}
+			}
+			if (settings.IsEnabled(beforeRyderId))
+			{
+				int introChain = w.Get("flag_intro_mission_counter").Current;
+				if (introChain >= RyderPassed)
+				{
+					TraceLog.Write($"unmet condition: Ryder passed (the intro chain counter is {introChain}, {RyderPassed} once Ryder is passed)");
+					return "Ryder passed";
+				}
+			}
 			return null;
 		}
 

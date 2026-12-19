@@ -74,14 +74,16 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// only with its option on, so the shared intro chain counter is read as Ryder's and Big Smoke's checks read it at any
 		// other time. The reason it is held back, or null; an unmet condition is logged with the value behind it, as the CHC4A
 		// area's is.
-		static string HeldBackByOptions(SettingsSnapshot settings, WatcherSet w, string offMissionId, string beforeRyderId)
+		/// <param name="log">False for an event too common to log when an option holds it back (a car destroyed)</param>
+		static string HeldBackByOptions(SettingsSnapshot settings, WatcherSet w, string offMissionId, string beforeRyderId, bool log = true)
 		{
 			if (settings.IsEnabled(offMissionId))
 			{
 				int onMission = w.Get("flag_player_on_mission").Current;
 				if (onMission != 0)
 				{
-					TraceLog.Write($"unmet condition: on a mission ($ONMISSION is {onMission})");
+					if (log)
+						TraceLog.Write($"unmet condition: on a mission ($ONMISSION is {onMission})");
 					return "on a mission";
 				}
 			}
@@ -90,7 +92,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				int introChain = w.Get("flag_intro_mission_counter").Current;
 				if (introChain >= RyderPassed)
 				{
-					TraceLog.Write($"unmet condition: Ryder passed (the intro chain counter is {introChain}, {RyderPassed} once Ryder is passed)");
+					if (log)
+						TraceLog.Write($"unmet condition: Ryder passed (the intro chain counter is {introChain}, {RyderPassed} once Ryder is passed)");
 					return "Ryder passed";
 				}
 			}
@@ -136,6 +139,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// The group for every vehicle submission; whichever of them comes first in Modules.All adds it
 			tree.Add("VehicleSubmissions", "Vehicle submissions", true, null, "SideMissions");
 			tree.Add(firetru, "Firefighter", true, null, "VehicleSubmissions");
+			// In the order they come in a run: a car blown up for the fire, getting in, driving to the area, the start
+			tree.Add(firetru_carDestroyedInChc4a, "Car destroyed in the CHC4A area", false,
+				"When a vehicle CJ destroys blows up while he is in " + CarDestroyedDescription + ". Any car, bike or other road vehicle, counted by the game's stat of road vehicles destroyed.",
+				firetru);
+			tree.Add(firetru_carDestroyedInChc4aOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_carDestroyedInChc4a);
+			tree.Add(firetru_carDestroyedInChc4aBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_carDestroyedInChc4a);
 			tree.Add(firetru_fireTruckEntered, "Firetruck entered", false, "When CJ gets into a Firetruck, the truck that starts the mission", firetru);
 			tree.Add(firetru_fireTruckEnteredOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_fireTruckEntered);
 			// The id still says Northeast Los Santos, from when the area was wider, so saved layouts keep the choice
@@ -146,11 +155,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				firetru);
 			tree.Add(firetru_fireTruckArrivedInChc4aOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_fireTruckArrivedInChc4a);
 			tree.Add(firetru_fireTruckArrivedInChc4aBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_fireTruckArrivedInChc4a);
-			tree.Add(firetru_carDestroyedInChc4a, "Car destroyed in the CHC4A area", false,
-				"When a vehicle CJ destroys blows up while he is in " + CarDestroyedDescription + ". Any car, bike or other road vehicle, counted by the game's stat of road vehicles destroyed.",
-				firetru);
-			tree.Add(firetru_carDestroyedInChc4aOffMission, OffMissionLabel, false, OffMissionTooltip, firetru_carDestroyedInChc4a);
-			tree.Add(firetru_carDestroyedInChc4aBeforeRyderPassed, BeforeRyderLabel, false, BeforeRyderTooltip, firetru_carDestroyedInChc4a);
 			tree.Add(firetru_started, "Mission started for the first time", false, null, firetru);
 			tree.Add(firetru_startedInNortheastLosSantos, Chc4aLabel, false,
 				Chc4aTooltip + " A start elsewhere doesn't split, and a later start there still can.", firetru_started);
@@ -259,7 +263,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			});
 
 			// Not in the ASL: a vehicle CJ destroys blowing up while he is in the CHC4A area. Nothing is read while the setting is
-			// off; the position and the options' watchers only in the tick the count rises, and one outside the area is logged.
+			// off; the options' watchers and the position only in the tick the count rises. The options come first and hold it
+			// back without a line, since cars blow up all the time on missions and after Ryder; one outside the area is logged.
 			// It has an area of its own, reaching further south (CarDestroyedArea). A save loaded with a higher count
 			// raises it too, so a save point in the area would split; none is known there.
 			engine.AddCheck(() =>
@@ -268,10 +273,11 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				if (!settings.IsEnabled(firetru_carDestroyedInChc4a))
 					return null;
 				IntWatcher destroyed = w.Get("roadVehiclesDestroyed");
-				if (!destroyed.Changed || destroyed.Current < destroyed.Old || !InChc4aArea(w, "a car was destroyed", CarDestroyedArea))
+				if (!destroyed.Changed || destroyed.Current < destroyed.Old)
 					return null;
-				string reason = HeldBackByOptions(settings, w, firetru_carDestroyedInChc4aOffMission, firetru_carDestroyedInChc4aBeforeRyderPassed);
-				return reason == null ? firetru_carDestroyedInChc4a : HeldBack(firetru_carDestroyedInChc4a, reason);
+				if (HeldBackByOptions(settings, w, firetru_carDestroyedInChc4aOffMission, firetru_carDestroyedInChc4aBeforeRyderPassed, log: false) != null)
+					return null;
+				return InChc4aArea(w, "a car was destroyed", CarDestroyedArea) ? firetru_carDestroyedInChc4a : null;
 			});
 
 			// The ASL's order of reads

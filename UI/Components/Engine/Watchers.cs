@@ -402,6 +402,17 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public void AddVehicleModel() =>
 			AddPointer("vehicleModel", new MemoryLocation(GameAddresses.PlayerVehicle, GameAddresses.ModelIndex), 2, -1);
 
+		/// <summary>
+		/// playerInVehicle: whether CJ is in a vehicle, as the game's IS_CHAR_IN_ANY_CAR tests it (<see cref="GetPedInVehicle"/>).
+		/// </summary>
+		public void AddPlayerInVehicle() => AddSingle("playerInVehicle", () => new PedInVehicleWatcher(null));
+
+		/// <summary>
+		/// Whether the script character whose handle is in SCM global $n is in a vehicle, as the game's IS_CHAR_IN_ANY_CAR
+		/// tests it (<see cref="GetPedInVehicle"/>). Not an SCM variable itself, so its name is camelCase.
+		/// </summary>
+		public void AddScmPedInVehicle(string name, int n) => AddSingle(name, () => new PedInVehicleWatcher(GameAddresses.ScmGlobal(n)));
+
 		/// <summary>Starts a tick: every watcher may be read again.</summary>
 		public void NewTick()
 		{
@@ -426,6 +437,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public StringWatcher GetString(string name) => Get<StringWatcher>(name);
 
 		public PositionWatcher GetPosition(string name) => Get<PositionWatcher>(name);
+
+		public PedInVehicleWatcher GetPedInVehicle(string name) => Get<PedInVehicleWatcher>(name);
 
 		public ZoneWatcher GetZone(string name) => Get<ZoneWatcher>(name);
 

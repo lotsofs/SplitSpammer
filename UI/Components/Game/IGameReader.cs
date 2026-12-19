@@ -62,6 +62,26 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// <summary>Where an entity's model id is, a short (in a vehicle: 566 Tahoma, 420 Taxi, seen 2026-11-19).</summary>
 		public const int ModelIndex = 0x22;
 
+		// The ped pool and a ped's vehicle state, seen on the running game 2026-12-19 with a probe during OG Loc's drive to
+		// Burger Shot: $134's handle found OG Loc beside CJ, and the flag followed each of them
+		// getting in and out.
+		/// <summary>
+		/// The int that points at the ped pool (CPools::ms_pPedPool): the peds (+0), the byte map (+4, one byte a slot: the
+		/// slot's id, bit 7 set while free) and the number of slots (+8). A script's ped handle is slot × 256 + id.
+		/// </summary>
+		public const int PedPool = 0x774490;
+		/// <summary>The size of a ped in the pool (sizeof(CPed)).</summary>
+		public const int PedSize = 0x7C4;
+		/// <summary>Where a ped's first flags are (CPed::m_nPedFlags), an int; <see cref="PedInVehicleFlag"/> is among them.</summary>
+		public const int PedFlags = 0x46C;
+		/// <summary>
+		/// bInVehicle, set while the ped is in a vehicle: bit 8. Seen 2026-12-19: CJ's set and cleared with the
+		/// <see cref="PlayerVehicle"/> pointer, and OG Loc's as he got in and out.
+		/// </summary>
+		public const uint PedInVehicleFlag = 0x100;
+		/// <summary>Where a ped's vehicle pointer is (CPed::m_pVehicle); it keeps the last vehicle after the ped gets out.</summary>
+		public const int PedVehicle = 0x58C;
+
 		/// <summary>The int that points at the player ped (CWorld::Players[0].m_pPed); 0 in the main menu.</summary>
 		public const int PlayerPed = 0x77CD98;
 		/// <summary>Where an entity's position is while it has no matrix: the first 12 bytes of its placement.</summary>

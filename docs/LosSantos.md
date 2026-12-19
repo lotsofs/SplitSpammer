@@ -62,20 +62,6 @@ Watchers: `$452`, `53@` `sw7_missionprogress`, `55@` `sw7_nextprompt`, `261@` `s
 
 **Docs when done:** as porting.md, step 7.
 
-## OGL — OG Loc
-
-The ASL's region "OG Loc": thread `twar7`, Smoke counter 0 to 1, settings `ogl` (on) with marker, start, the intro end, the police station cutscene (start, end), the cutscene at Freddy's (start, end), knocking on his door, the chase start, Freddy at the corner in Los Flores, a sub-group of extra chase moments (tooltip: skipped in a normal speedrun; eight stages and Freddy getting off his bike), Freddy dead, the cutscene after it ending, arriving at Burger Shot, and the pass. Reads the stage (a switch whose default builds `ogl_stage<n>`, and which returns `""` when the stage becomes 1, so the sub-stage is not read that tick), then the sub-stage, picked by the stage.
-
-Watchers: `$454` (`flag_smoke_mission_counter`), candidates `67@` `tw7_reenter_state`, `68@` `tw7_control_blip` (the leak's script is `smoke1`; both names look unlike what the ASL reads, so confirm the count).
-
-**Evidence:** read 2026-11-15, region "OG Loc". The ASL's comment says it is unsure what `68@` does (VER 22).
-
-**Plan:** as porting.md. Adds the `LS_Smoke` node. The `""` return must end the check without splitting.
-
-**Verify:** the comparison passes; in LiveSplit, each event, the sub-stage ones especially.
-
-**Docs when done:** as porting.md, step 7.
-
 ## RDG — Running Dog
 
 The ASL's region "Running Dog": thread `smoke2`, Smoke counter 1 to 2, settings `rd` (on) with marker, start, entering Big Smoke's car, the mid-mission cinematic starting and ending, and the pass; each a flag becoming 1.
@@ -178,7 +164,7 @@ Watchers: `$455`, `thread`, candidate `80@` `music5_goals`. Shares `80@` with WS
 
 The ASL's region "Burning Desire": thread `crash1`, C.R.A.S.H. counter 0 to 1, settings `bd` (on) with marker, start, events (the cinematic end, the molotovs, 300 m from the house, arriving, each of five windows and all of them, entering, the extinguisher, Denise's room reached and entered, the escape, leaving with Denise, arriving at her place, her wave) and the pass. Reads the stage; while it is or was 2, the windows torched (each change splits `bd_window<n>` through `TrySplit`); then the stage's events; then the goals, picked by the stage.
 
-Watchers: `$456` (`flag_crash_mission_counter`), `34@` `m_stage`, `35@` `m_goals`, `209@` `countTargetRoomsHit` (names from the ASL's comments; the leak's count is two too high at `209@`, porting.md). `34@` and `35@` are shared.
+Watchers: `$456` (`flag_crash_mission_counter`), `34@` `m_stage`, `35@` `m_goals`, `209@` `countTargetRoomsHit` (names from the ASL's comments; the leak's count is two too high at `209@`, porting.md: look for locals declared for the leak's later "3MASTER" fixes, which shifted OG Loc's count by two). `34@` and `35@` are shared.
 
 **Evidence:** read 2026-11-15, region "Burning Desire". The fire extinguisher setting has no check in the ASL: it never splits.
 

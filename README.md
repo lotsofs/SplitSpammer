@@ -8,4 +8,4 @@ It replaces an ASL auto splitter script that has outgrown a single ASL file.
 
 ## Status
 
-Not usable yet: the component loads in LiveSplit, shows the game's status and a tree of settings, can split on the first five missions, In the Beginning (off by default), Big Smoke, Ryder, Tagging up Turf and Cleaning the Hood (their passes on by default), on the Firefighter side mission and on the tags (both off by default), and starts and resets the timer when a new game starts. Nothing else splits yet, and there is no release. The planned work is listed in [docs/TODO.md](docs/TODO.md).
+Not usable yet: the component loads in LiveSplit, shows the game's status and a tree of settings, can split on the first six missions, In the Beginning (off by default), Big Smoke, Ryder, Tagging up Turf, Cleaning the Hood and Drive-Thru (their passes on by default), on the Firefighter side mission and on the tags (both off by default), and starts and resets the timer when a new game starts. Nothing else splits yet, and there is no release. The planned work is listed in [docs/TODO.md](docs/TODO.md).

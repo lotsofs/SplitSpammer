@@ -19,7 +19,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled, and its retry not trying the first marker and start; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside the CHC4A area, arriving in the area by driving in from GAN1, a car destroyed outside it, the arrival's and car's options, and a fail mid-level; Tagging up Turf's Grove Street car split, a fail and retry, and whether mission locals start at 0; the tags: a tag splitting its total, a loaded save splitting nothing, and the rewards; Cleaning the Hood: talking to the dealer, a fail and retry, and the intro split after an earlier mission | Medium |
+| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled, and its retry not trying the first marker and start; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside the CHC4A area, arriving in the area by driving in from GAN1, a car destroyed outside it, the arrival's and car's options, and a fail mid-level; Tagging up Turf's Grove Street car split, a fail and retry, and whether mission locals start at 0; the tags: a tag splitting its total, a loaded save splitting nothing, and the rewards; Cleaning the Hood: talking to the dealer, a fail and retry, and the intro split after an earlier mission; Drive-Thru: the first Balla killed, getting out and back in on the first drive, and a fail and retry | Medium |
 
 ## Porting groundwork — [Groundwork.md](Groundwork.md)
 
@@ -31,7 +31,6 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [DTH](LosSantos.md#dth--drive-thru) | Sweet | Port Drive-Thru (`sweet3`): six events from the dialogue block; check whether the marker text is "Drive-thru" or "Drive-Thru" | Medium |
 | [NAK](LosSantos.md#nak--nines-and-aks) | Sweet | Port Nines and AK's (`sweet2`): the bottle rounds with ids built from counters, the Tampa cutscene, the call and the store; fix the round 2 label | Medium |
 | [DBY](LosSantos.md#dby--drive-by) | Sweet | Port Drive-By (`sweet4`): the stages and sixteen Ballas kills in four groups, from `sw4_stage` and `sw4_hood_dead[]` | Medium |
 | [SWG](LosSantos.md#swg--sweets-girl) | Sweet | Port Sweet's Girl (`hoods5`): six events from one stage local | Medium |

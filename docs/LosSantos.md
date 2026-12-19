@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## DTH — Drive-Thru
-
-The ASL's region "Drive-Thru": thread `sweet3`, Sweet counter 2 to 3, settings `dt` (on) with marker, start, events from the dialogue block (1 intro end, with a tooltip; 2 chase start; 3 Ballas killed; 4 and 5 the cutscene back at Grove Street starting and ending; 6 arriving at Big Smoke's house) and the pass. Its mission name is registered as "Drive-thru", with a lower-case t, unlike the setting's label.
-
-Watchers: `$452`, candidate `79@` `sweet3_chat_switch`.
-
-**Evidence:** read 2026-11-15, region "Drive-Thru". Whether the game shows "Drive-thru" or "Drive-Thru" is not checked; the marker split only fires if the text matches exactly.
-
-**Plan:** as porting.md; check the mission name's case in `reference\main.scm.txt` or on screen, and fix it if the ASL's is wrong.
-
-**Verify:** the comparison passes; in LiveSplit, each event including the marker.
-
-**Docs when done:** as porting.md, step 7.
-
 ## NAK — Nines and AK's
 
 The ASL's region "Nines and AK's": thread `sweet2`, Sweet counter 3 to 4, settings `naak` (on) with marker, start, intro end, the three bottle-shooting rounds (start, and each bottle shot: one in round 1, three in round 2, five in round 3), the cutscene after blowing up the Tampa (start, end), Sweet's phone call, entering and leaving the clothing store, and the pass. Reads the dialogue block (1, 2, 3), the dialogue length (0 to 8 is the intro end), then, while combat is active, Smoke's action counter (0, 3, 6 tells the round) and the bottles shot, building the id from both; then the interior only while the dialogue block is 3 (0 to 15 enter, 15 to 0 leave).

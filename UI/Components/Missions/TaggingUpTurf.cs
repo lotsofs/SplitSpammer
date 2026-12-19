@@ -14,6 +14,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			tooltip: "Specific tags involved are 3, 2, 1, 27, 28 & 26");
 
 		const string sweet1_introCutsceneEnded = "sweet1_introCutsceneEnded";
+		const string sweet1_carEnteredAtGroveStreet = "sweet1_carEnteredAtGroveStreet";
 		const string sweet1_sweetTagCutsceneEnded = "sweet1_sweetTagCutsceneEnded";
 		const string sweet1_carEnteredAfterFirstTags = "sweet1_carEnteredAfterFirstTags";
 		const string sweet1_carLeftBeforeSecondTags = "sweet1_carLeftBeforeSecondTags";
@@ -25,6 +26,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		{
 			Mission.AddBasicSettings(tree);
 			tree.Add(sweet1_introCutsceneEnded, "Intro cinematic end", false, null, Mission.Id);
+			// Not in the ASL
+			tree.Add(sweet1_carEnteredAtGroveStreet, "Entered Sweet's car at Grove Street", false,
+				"As \"Drive with Sweet to Idlewood\" shows", Mission.Id);
 			tree.Add(sweet1_sweetTagCutsceneEnded, "Cutscene of Sweet spraying the first tag ended", false, null, Mission.Id);
 			// The ASL's labels say "Entering", "Exiting" and "Approaching", but these split once it is done
 			tree.Add(sweet1_carEnteredAfterFirstTags, "Entered the car after spraying the first group of tags", false, null, Mission.Id);
@@ -50,6 +54,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// which Sweet sprays his tag, CJ sprays the bridge tag and Sweet says "There's another two Balla tags in this hood";
 			// 2 once the line has finished and "Spray over the remaining tags" is shown
 			w.AddScmMissionLocal("played_last_line_of_audio", 65);
+			// 0 at the mission start; 1 each time CJ gets in Sweet's car on one of the three drives (from Grove Street, after the
+			// first group of tags, back to the hood), 0 when he gets out before the drive's end (read in the leak 2026-12-19)
+			w.AddScmMissionLocal("sweet_car_blip_removed", 34);
 			// The help shown while tagging: 1, then 2, at the spray help; 0 once CJ is in Sweet's car after the first group of
 			// tags; 1 on the drive (after 3 s); 0 once he is out of the car at the second hood; 1 as "Find and spray over the
 			// tags" is shown
@@ -87,6 +94,14 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				IntWatcher lastLine = w.Get("played_last_line_of_audio");
 				if (lastLine.Changed && lastLine.Old == 0 && lastLine.Current == 1)
 					return sweet1_sweetTagCutsceneEnded;
+				// Not the ASL: the first drive is the only one before the scene at the first hood sets 65@. Queued, so the ASL's
+				// reads below still happen in this tick; once done, getting out and in again on that drive isn't tried.
+				if (lastLine.Current == 0 && !engine.IsDone(sweet1_carEnteredAtGroveStreet))
+				{
+					IntWatcher inSweetsCar = w.Get("sweet_car_blip_removed");
+					if (inSweetsCar.Changed && inSweetsCar.Old == 0 && inSweetsCar.Current == 1)
+						engine.TrySplit(sweet1_carEnteredAtGroveStreet);
+				}
 
 				IntWatcher helpForTagging = w.Get("help_for_tagging");
 				if (helpForTagging.Changed)

@@ -19,7 +19,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled, and its retry not trying the first marker and start; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside the CHC4A area, arriving in the area by driving in from GAN1, a car destroyed outside it, the arrival's and car's options, and a fail mid-level; Tagging up Turf's Grove Street car split, a fail and retry, and whether mission locals start at 0; the tags: a tag splitting its total, a loaded save splitting nothing, and the rewards; Cleaning the Hood: talking to the dealer, a fail and retry, and the intro split after an earlier mission; Drive-Thru: the first Balla killed, getting out and back in on the first drive, and a fail and retry | Medium |
+| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled, and its retry not trying the first marker and start; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside the CHC4A area, arriving in the area by driving in from GAN1, the arrival's and car's options, and a fail mid-level; Tagging up Turf's Grove Street car split after getting out and in again, a fail and retry, and whether mission locals start at 0; the tags: a tag splitting its total, a loaded save splitting nothing, and the rewards; Cleaning the Hood: talking to the dealer, a fail and retry, and the intro split after an earlier mission; Drive-Thru: both Ballas killed at once, getting out and back in on the first drive, and a fail and retry; Nines and AK's: getting out and back into Smoke's car, and a fail and retry; phone calls: Sweet's call after Big Smoke, the gym call, and a loaded save with a call taken | Medium |
 
 ## Porting groundwork — [Groundwork.md](Groundwork.md)
 
@@ -31,7 +31,6 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [NAK](LosSantos.md#nak--nines-and-aks) | Sweet | Port Nines and AK's (`sweet2`): the bottle rounds with ids built from counters, the Tampa cutscene, the call and the store; fix the round 2 label | Medium |
 | [DBY](LosSantos.md#dby--drive-by) | Sweet | Port Drive-By (`sweet4`): the stages and sixteen Ballas kills in four groups, from `sw4_stage` and `sw4_hood_dead[]` | Medium |
 | [SWG](LosSantos.md#swg--sweets-girl) | Sweet | Port Sweet's Girl (`hoods5`): six events from one stage local | Medium |
 | [CVP](LosSantos.md#cvp--cesar-vialpando) | Sweet | Port Cesar Vialpando (`sweet6`): the mod shop, the car meet and the dance, from a stage and sub-stage pair | Medium |
@@ -55,6 +54,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [TGS](LosSantos.md#tgs--the-green-sabre) | Finale | Port The Green Sabre (`la1fin2`): seven chapter events, from a rise without a change test | Medium |
 | [RFS](LosSantos.md#rfs--ryders-fail-in-a-save-where-it-was-failed-before) | Intro | Ryder's fail split tests its fail flag going 0 to 1, and the flag is saved and never reset, so in a save in which Ryder was failed before, failing it splits nothing, nor do the splits after a fail; detect the fail another way too | Low |
 | [CJH](LosSantos.md#cjh--entering-cjs-house-only-in-cjs-house) | Intro | Big Smoke's "Entering CJ's house" split fires on entering any interior the game numbers 3 while `$65` is 0 or 1; add the game's own test, CJ's position near the save point, once PTW gives pointer reads | Low |
+| [BTL](LosSantos.md#btl--split-each-bottle-in-nines-and-aks) | Sweet | Nines and AK's bottle splits are by count, whichever bottle breaks; split each bottle by where it stands (dumpster, washing machine, second dumpster, wrecked car, crate), from the game's object pool | Low |
 
 ## Badlands story — [Badlands.md](Badlands.md)
 
@@ -191,7 +191,6 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [USJ](Other.md#usj--unique-stunt-jumps) | Collectibles | Port the stunt jumps: totals found and completed, and each of 70 behind a pointer (PTW); the same off-by-one | Low |
 | [GTR](Other.md#gtr--gang-territories) | Other | Port gang territories: the held count and each territory's fight and waves, in Los Santos and Return to Los Santos, from 378 territory records | Low |
 | [WRP](Other.md#wrp--death-and-busted-warps) | Other | Port the death and busted warps from `pedStatus` (PTW); fix the King in Exile warp, which reads the Badlands counter; add the old warps as their missions arrive | Low |
-| [PHC](Other.md#phc--phone-calls) | Other | Port the phone calls that unlock missions or matter in a run, from the `flag_mob_*` arrays | Low |
 | [GFS](Other.md#gfs--girlfriends) | Other | Build the girlfriend splits from the dead code: number acquired, killed, half and full progress | Low |
 | [HND](Other.md#hnd--100-percent-achieved) | Other | Build "100% Achieved" from the dead code, on `$802` | Low |
 | [PLF](Other.md#plf--plane-flight) | Other | Build "Plane Flight" from the dead code, on the `planes` thread | Low |

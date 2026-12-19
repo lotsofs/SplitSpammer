@@ -48,6 +48,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// Its children mix groups and missions, so each group under it is added by its first module
 			tree.Add("SideMissions", "Side missions", true, null, "Splits");
 			tree.Add("Collectibles", "Collectibles", false, null, "Splits");
+			tree.Add("Other", "Other", false, null, "Splits");
 			foreach (IModule module in Modules.All())
 				module.AddSettings(tree);
 			return tree;

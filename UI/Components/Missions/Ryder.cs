@@ -2,8 +2,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 {
 	/// <summary>
 	/// Ryder (intro2), the second mission of the intro chain: the barbershop, the pizza restaurant robbery and the drive back
-	/// to Ryder's house, plus failing and restarting it. The ASL's region "Ryder". Five splits the ASL lacks are added after
-	/// its tests, so they never take a tick from one of its splits.
+	/// to Ryder's house, plus failing and restarting it. The ASL's region "Ryder". The splits the ASL lacks are added after its
+	/// tests, so they never take a tick from one of its splits.
 	/// </summary>
 	public class Ryder : IModule
 	{
@@ -19,8 +19,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		const string intro2_barbershopLeft = "intro2_barbershopLeft";
 		const string intro2_outsideCutsceneEnd = "intro2_outsideCutsceneEnd";
 		const string intro2_pizzaRestaurantEntered = "intro2_pizzaRestaurantEntered";
-		const string intro2_pizzaMenuOpened = "intro2_pizzaMenuOpened";
-		const string intro2_pizzaBought = "intro2_pizzaBought";
+		const string intro2_robberyCutsceneStarted = "intro2_robberyCutsceneStarted";
 		const string intro2_pizzaRestaurantLeft = "intro2_pizzaRestaurantLeft";
 		const string intro2_rydersCarEnteredAfterRobbery = "intro2_rydersCarEnteredAfterRobbery";
 		const string intro2_returnedToRydersHouse = "intro2_returnedToRydersHouse";
@@ -45,9 +44,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			tree.Add(intro2_outsideCutsceneEnd, "End of outside cutscene", false,
 				"When CJ gets control back after Ryder's \"Go and get us something to eat\"", Mission.Id);
 			tree.Add(intro2_pizzaRestaurantEntered, "Entering the pizza restaurant", false, null, Mission.Id);
-			// Not in the ASL
-			tree.Add(intro2_pizzaMenuOpened, "Pizza menu opened", false, "When CJ steps into the marker at the counter", Mission.Id);
-			tree.Add(intro2_pizzaBought, "Pizza bought", false, "When the robbery cutscene starts, after buying", Mission.Id);
+			// The ASL's "Pizza bought": it splits as the cutscene starts, after the menu has closed
+			tree.Add(intro2_robberyCutsceneStarted, "Robbery cutscene start", false, "After buying, as the menu closes and the screen fades", Mission.Id);
 			tree.Add(intro2_pizzaRestaurantLeft, "Left the pizza restaurant", false, "Outside after the robbery cutscene", Mission.Id);
 			// Not in the ASL
 			tree.Add(intro2_rydersCarEnteredAfterRobbery, "Entered Ryder's car after the robbery", false,
@@ -87,8 +85,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// barbers." is shown, again at "Drive Ryder home." after the robbery; 0 again whenever CJ gets out.
 			w.AddScmMissionLocal("ryders_car_blip_removed", 38);
 			// Not read by the ASL. 1 when the cutscene outside the barbershop ends and "Enter the Pizza shop and buy some food."
-			// is shown; 2 when the food shop's script sees CJ in the counter marker and opens its menu; 3 when he has bought
-			// and the screen fades for the robbery cutscene; 0 in the cleanup. Only Ryder and the food shops use it.
+			// is shown; 2 a second after CJ buys a meal, once the menu has shown it as bought (the food shop's script); 3 as
+			// the menu closes and the screen fades for the robbery cutscene; 0 in the cleanup. Only Ryder and the food shops use
+			// it. Nothing marks the menu opening.
 			w.AddScmGlobal("flag_menace_buyfood", 88);
 			// Not read by the ASL here (it reads 88@ in later missions, under their own names). 0 at the start, 1 the first time
 			// CJ and Ryder are both in the car after the robbery; "Drive Ryder home." follows 7 s later.
@@ -140,7 +139,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					if (dialogueBlock.Current == 1 && dialogueBlock.Old == 0)
 						return intro2_barbershopLeft;
 					if (dialogueBlock.Current == 2 && dialogueBlock.Old == 1)
-						return intro2_pizzaBought;
+						return intro2_robberyCutsceneStarted;
 					if (dialogueBlock.Current == 4 && dialogueBlock.Old == 2)
 						return intro2_pizzaRestaurantLeft;
 					if (dialogueBlock.Current == 3 && dialogueBlock.Old == 4)
@@ -157,8 +156,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				IntWatcher buyFood = w.Get("flag_menace_buyfood");
 				if (buyFood.Changed && buyFood.Current == 1 && buyFood.Old == 0)
 					return intro2_outsideCutsceneEnd;
-				if (buyFood.Changed && buyFood.Current == 2 && buyFood.Old == 1)
-					return intro2_pizzaMenuOpened;
 				return null;
 			});
 		}

@@ -64,20 +64,6 @@ Watchers: `pedStatus` (PTW), `$493`, `$64`, `$2163`, `$491`.
 
 **Docs when done:** as porting.md, step 7.
 
-## PHC — Phone calls
-
-The ASL's region "Phone Calls": settings `PhoneCalls` (off) under `Other`, with the calls that matter in a run (Sweet, Officer Hernandez, Cesar, Kendl, OG Loc, Tenpenny, The Truth), each with a tooltip quoting the call and saying what it unlocks. The check walks call numbers 0 to 29, skipping those with no call, and returns the first whose flag became 1.
-
-Watchers: `$1342` to `$1349` (`flag_mob_la1[0]` to `[7]`), `$1356` to `$1363` (`flag_mob_cat[0]` to `[7]`), `$1371` (`flag_mob_random[5]`), as the table in porting.md maps them to call numbers.
-
-**Evidence:** read 2026-11-15, region "Phone Calls" (VER 20 for calls 8, 10, 15, 16 and 24). It builds its set of skipped numbers anew on every step of the loop and reads every flag every tick with Phone Calls off (the ASL repo's BLK).
-
-**Plan:** as porting.md; the set once, as a constant. Adds the `Other` node.
-
-**Verify:** the comparison passes; in LiveSplit, taking two of the calls.
-
-**Docs when done:** as porting.md, step 7.
-
 ## GFS — Girlfriends
 
 Not in the live ASL. The old script had `Girlfriends` under `Other`, and for Denise, Michelle, Helena, Barbara, Katie and Millie: the number acquired, killed, 50% progress (car unlocked) and maximum progress (outfit unlocked), with odd defaults (Millie's node and her killed split on, Katie's number on). Progress is `$359` to `$364` (`iGFLikesPlayer[0]` to `[5]`: -999 killed, 100 maximum, crossing 50 the car); the number acquired is a bit per girlfriend in `$406` (`iActiveGF`, bits 1 to 32 in that order, only the lowest new bit split per tick).

@@ -24,7 +24,7 @@ Watchers: `$1992` (`courierLA_passed_once`), `$1994` (`courierSF_passed_once`), 
 
 The ASL's region "Trucking": settings `trucking` (on) with eight missions (on), each with marker, start, leaving the compound, the pass (on) and leaving the truck after passing. Thread `truck` is registered without a split. The check reads the odd-job text and the trucking counter first; the mission number is the counter's Old plus 1; the text changing to "Trucking" splits that number's marker, whatever the last started mission. Then it needs `truck`: the counter rising splits the pass; the stage local (1 start; 3 leaving the truck, for the previous number); the depot flag (1 leaving the compound).
 
-Watchers: `$8159` (`g_nTruckMissionsPassed`), `oddMissionStartText` (a string watcher the engine already adds), candidates `36@` `m_stage`, `106@` `flagOutOfDepot`. Shares `36@` with NAK and `106@` with RTF.
+Watchers: `$8159` (`g_nTruckMissionsPassed`), `oddMissionStartText` (a string watcher the engine already adds), candidates `36@` `m_stage`, `106@` `flagOutOfDepot`. Shares `36@` with Nines and AK's (ported) and `106@` with RTF.
 
 **Evidence:** read 2026-11-15, region "Trucking" (VER 17). The number comes from the counter's Old, which is 0 on its first read (no split depends on that read alone).
 

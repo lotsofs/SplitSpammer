@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## NAK — Nines and AK's
-
-The ASL's region "Nines and AK's": thread `sweet2`, Sweet counter 3 to 4, settings `naak` (on) with marker, start, intro end, the three bottle-shooting rounds (start, and each bottle shot: one in round 1, three in round 2, five in round 3), the cutscene after blowing up the Tampa (start, end), Sweet's phone call, entering and leaving the clothing store, and the pass. Reads the dialogue block (1, 2, 3), the dialogue length (0 to 8 is the intro end), then, while combat is active, Smoke's action counter (0, 3, 6 tells the round) and the bottles shot, building the id from both; then the interior only while the dialogue block is 3 (0 to 15 enter, 15 to 0 leave).
-
-Watchers: `$452`, candidates `36@` `tag_target_counter`, `39@` `sweet2_chat_switch`, `48@` `sweet2_cell_index_end`, `62@` `smoke_shots_off`, `64@` `Return_Progress`, `86@` `new_visible_area`. Shares `36@` with TRK and `48@` with Tagging up Turf (ported).
-
-**Evidence:** read 2026-11-15, region "Nines and AK's". Defects: the round 2 start setting is labelled "Bottleshooter round 1 started"; the bottle ids are built from the counter, so a count above the round's bottles names a setting that does not exist (porting.md, step 3).
-
-**Plan:** as porting.md; fix the round 2 label.
-
-**Verify:** the comparison passes; in LiveSplit, each round's start and bottles, the store.
-
-**Docs when done:** as porting.md, step 7.
-
 ## DBY — Drive-By
 
 The ASL's region "Drive-By": thread `sweet4`, Sweet counter 4 to 5, settings `db` (on) with marker, start, entering Sweet's car, arriving at the marker, the shootout start, sixteen Ballas killed in four groups of four (each kill, and each whole group, in sub-nodes built in a loop), all Ballas killed, the respray, arriving at Grove Street, and the pass. Reads the stage (3 to 8, one event each), then all sixteen kill flags in order, splitting each new kill with `TrySplit` and a group's "entire group killed" when a kill completes it.
@@ -28,7 +14,7 @@ Watchers: `$452`, `$6637` (`sw4_stage`), `$6640` to `$6655` (`sw4_hood_dead[0]` 
 
 **Evidence:** read 2026-11-15, region "Drive-By".
 
-**Plan:** as porting.md. The settings loop builds nested group nodes; keep their order. The kill flags are the first array watchers ported. CLAUDE.md's Conventions name an array element with the leak's brackets (`"sw4_hood_dead[3]"`), a rule set with MHL before any mission needed it: check that it reads well in the check's loop (`"sw4_hood_dead[" + i + "]"`), and change the rule here if it doesn't, before the races, properties and phone calls follow it.
+**Plan:** as porting.md. The settings loop builds nested group nodes; keep their order. The kill flags are the first array watchers ported. CLAUDE.md's Conventions name an array element with the leak's brackets (`"sw4_hood_dead[3]"`), a rule set with MHL before any mission needed it: check that it reads well in the check's loop (`"sw4_hood_dead[" + i + "]"`), and change the rule here if it doesn't, before the races and properties follow it.
 
 **Verify:** the comparison passes; in LiveSplit, the stages and a few kills and a whole group.
 
@@ -337,3 +323,15 @@ Big Smoke's `intro1_houseEntered` copies the ASL: it splits when `$43` (`main_vi
 **Verify:** in LiveSplit, after Big Smoke: entering another interior numbered 3 first splits nothing, and entering CJ's house still splits at the door.
 
 **Docs when done:** the item's log row; the changelog's Big Smoke entry only if its wording changes.
+
+## BTL — Split each bottle in Nines and AK's
+
+Nines and AK's splits each bottle shot by count, as the ASL does: "Round 3: 2 bottles shot" is the second bottle down in that round, whichever it was. Splitting each bottle by where it stands needs to know which one broke.
+
+**Evidence:** read 2026-12-19 in the leak's SWEET2 block and the shipped script. The bottles are objects whose handles are in the global array `tag_target[10]` (`$1754` in the shipped script), placed on the dumpster, the washing machine, the second dumpster, the wrecked car and the crate (the leak's comments, `beer_bottleX[]`). Each round's loop checks one bottle a frame (`tag_target[tag_index]`, `tag_index` is `42@`), deletes it when damaged and adds 1 to `tag_target_counter` (`36@`); nothing records which bottle broke. `42@` moves on every frame, and the component polls every 33 ms, so working back from it would often name the wrong bottle.
+
+**Plan:** engine support for looking up an object handle in the game's object pool (`CPools::ms_pObjectPool`: a handle is the slot's index shifted left 8 bits, plus the slot's id byte; the slot is free or reused once the object is deleted). Confirm the pool's address and layout with a probe of the running game. Then, while `62@` is 1, split a bottle when its handle stops resolving, with ids by round and place. Keep the count splits.
+
+**Verify:** a probe shows each bottle's handle going stale as it is shot; in LiveSplit, each bottle splits its own place, in the order shot.
+
+**Docs when done:** the item's log row; the changelog's Nines and AK's entry; porting.md if the pool lookup becomes a shared engine feature.

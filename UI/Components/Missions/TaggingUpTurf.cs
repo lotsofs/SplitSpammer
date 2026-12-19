@@ -28,7 +28,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			tree.Add(sweet1_introCutsceneEnded, "Intro cinematic end", false, null, Mission.Id);
 			// Not in the ASL
 			tree.Add(sweet1_carEnteredAtGroveStreet, "Entered Sweet's car at Grove Street", false,
-				"As \"Drive with Sweet to Idlewood\" shows", Mission.Id);
+				"As \"Drive with Sweet to Idlewood.\" shows", Mission.Id);
 			tree.Add(sweet1_sweetTagCutsceneEnded, "Cutscene of Sweet spraying the first tag ended", false, null, Mission.Id);
 			// The ASL's labels say "Entering", "Exiting" and "Approaching", but these split once it is done
 			tree.Add(sweet1_carEnteredAfterFirstTags, "Entered the car after spraying the first group of tags", false, null, Mission.Id);
@@ -47,19 +47,19 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 			// The Sweet chain's counter ($SWEET_TOTAL_PASSED_MISSIONS in the ASL): 1 once Tagging up Turf is passed
 			w.AddScmGlobal("flag_sweet_mission_counter", 452);
-			// The last index of the conversation loaded: 4 for the first ("Hey wait up", loaded right after the intro cutscene),
-			// 6 for the second ("Like riding a bike!", loaded after the fade-out on arriving back at Sweet's)
+			// The last index of the conversation loaded: 4 for the first ("Hey wait up.", loaded right after the intro cutscene),
+			// 6 for the second ("Like riding a bike, ain't it, boy?", loaded after the fade-out on arriving back at Sweet's)
 			w.AddScmMissionLocal("sweet1_cell_index_end", 48);
-			// 0, then 1 as Sweet's "You go get 'em and I'll keep the engine running" plays: after the scene at the first hood in
-			// which Sweet sprays his tag, CJ sprays the bridge tag and Sweet says "There's another two Balla tags in this hood";
-			// 2 once the line has finished and "Spray over the remaining tags" is shown
+			// 0, then 1 as Sweet's "You go get 'em and I'll keep the engine running." plays: after the scene at the first hood in
+			// which Sweet sprays his tag, CJ sprays the bridge tag and Sweet says "There's another two Balla tags in the hood.";
+			// 2 once the line has finished and "Spray over the remaining tags in this area." is shown
 			w.AddScmMissionLocal("played_last_line_of_audio", 65);
 			// 0 at the mission start; 1 each time CJ gets in Sweet's car on one of the three drives (from Grove Street, after the
 			// first group of tags, back to the hood), 0 when he gets out before the drive's end (read in the leak 2026-12-19)
 			w.AddScmMissionLocal("sweet_car_blip_removed", 34);
 			// The help shown while tagging: 1, then 2, at the spray help; 0 once CJ is in Sweet's car after the first group of
 			// tags; 1 on the drive (after 3 s); 0 once he is out of the car at the second hood; 1 as "Find and spray over the
-			// tags" is shown
+			// tags." is shown
 			w.AddScmMissionLocal("help_for_tagging", 58);
 			// The gang members at the flats: 1 when their short cutscene ends, or at once as CJ gets near if they are dead; then
 			// 2, 3 as they speak, 4 once they are dead
@@ -75,8 +75,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 				// Dialogue block (the last line's index in the conversation loaded, so the only values the mission writes):
 				// 0 - none loaded yet: the intro cutscene (if the game clears mission locals at a start, not seen)
-				// 4 - Hey, wait up! (five lines, loaded right after the intro cutscene)
-				// 6 - Like riding a bike ain't it boy (seven lines, loaded after the fade-out at Sweet's)
+				// 4 - Hey wait up. (five lines, loaded right after the intro cutscene)
+				// 6 - Like riding a bike, ain't it, boy? (seven lines, loaded after the fade-out at Sweet's)
 				IntWatcher dialogueBlock = w.Get("sweet1_cell_index_end");
 				if (dialogueBlock.Changed)
 				{

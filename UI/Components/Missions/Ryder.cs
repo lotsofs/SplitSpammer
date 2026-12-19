@@ -66,8 +66,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			w.AddScmGlobal("flag_intro_mission_counter", 448);
 			// $ACTIVE_INTERIOR in the decompile, written every frame: 0 outside, 2 in the barbershop, 5 in the pizza restaurant
 			w.AddScmGlobal("main_visible_area", 43);
-			// The ASL's r_onMission: 0 until Ryder's "Show me how they drive on the East Coast" line has played, then 1 as
-			// "Get in Ryder's car" is shown; the mission's cleanup sets it back to 0, so it is 0 after a fail or a pass.
+			// The ASL's r_onMission: 0 until Ryder's "Hey, show me how they drive on the East Coast, homie!" line has played,
+			// then 1 as "Get in Ryder's car!" is shown; the mission's cleanup sets it back to 0, so it is 0 after a fail or a
+			// pass.
 			w.AddScmGlobal("flag_player_on_menace_mission", 169);
 			// 1 once the haircut is bought (set by the barbershop's script); 0 at the start and in the cleanup
 			w.AddScmGlobal("flag_changed_hair_intro2", 676);
@@ -76,11 +77,11 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// same frame: a tick that sees the thread gone also sees this, and the checks still run in that tick.
 			w.AddScmGlobal("can_skip_smoking_cutscene", 1514);
 			// The mission's dialogue block, INTRO2_CHAT1 to INTRO2_CHAT5 in the leak. The mission goes 0, 1, 2, 4, 3.
-			// 0: Hey, Old Reece still run the barber shop? (set as "Get in Ryder's car" is shown)
-			// 1: Man, what's this? Shit looks ridiculous (the cutscene outside the barbershop, after the haircut)
+			// 0: Hey, Old Reece still run the barber shop? (set as "Get in Ryder's car!" is shown)
+			// 1: Man, what's this? Shit looks ridiculous. (the cutscene outside the barbershop, after the haircut)
 			// 2: Give up the money! This a raid! (the robbery cutscene, after buying the pizza)
 			// 4: What you waiting for, fool? (outside after the robbery cutscene)
-			// 3: Better drop by and see Sweet (the ending cutscene at Ryder's house)
+			// 3: Better drop by and see Sweet. (the ending cutscene at Ryder's house)
 			w.AddScmMissionLocal("intro2_chat_switch", 40);
 			// Not read by the ASL. 1 while CJ is in Ryder's car on the way to a destination: first as "Go with Ryder to the
 			// barbers." is shown, again at "Drive Ryder home." after the robbery; 0 again whenever CJ gets out.

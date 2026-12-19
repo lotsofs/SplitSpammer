@@ -31,7 +31,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			tree.Add(intro1_sweetAndKendlShown, "Sweet & Kendl mission text shown", false, null, Mission.Id);
 			// Not in the ASL
 			tree.Add(intro1_getOnTheBikeShown, "\"Get on the bike\" shown after the funeral", false,
-				"When the ride to Grove Street starts, after Sweet's \"Follow my lead\"", Mission.Id);
+				"When the ride to Grove Street starts, after Sweet's \"Follow my lead!\"", Mission.Id);
 			tree.Add(intro1_parkingLotCutsceneStarted, "Parking lot cutscene start", false, null, Mission.Id);
 			tree.Add(intro1_parkingLotCutsceneEnded, "Parking lot cutscene end", false, null, Mission.Id);
 			tree.Add(intro1_groveStreetCutsceneStarted, "Grove Street cutscene start", false, null, Mission.Id);
@@ -70,13 +70,13 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// $ACTIVE_INTERIOR in the decompile, written every frame: 0 outside, 3 in CJ's house (and in other interiors)
 			w.AddScmGlobal("main_visible_area", 43);
 			// The mission's dialogue block, INTRO1_CHAT1 to INTRO1_CHAT7 in the leak. The mission goes 0, 1, 4, 3, 6, (5), 2.
-			// 0: You wanna drive?
+			// 0: You want to drive?
 			// 1: Ballas! Drive by! Incoming!
 			// 2: I got with them motherfuckers though
-			// 3: Shit, a Ballas car is onto us
-			// 4: Takes you back some huh CJ? Yeah
-			// 5: Straight back into the game right dog?
-			// 6: You're just a liability CJ
+			// 3: Shit! A Ballas car is onto us! Split up!
+			// 4: Takes you back some, huh, CJ? Yeah!
+			// 5: Straight back into the game, right dog?
+			// 6: You're just a liability, CJ!
 			w.AddScmMissionLocal("intro1_chat_switch", 46);
 
 			// The ASL's order of reads and early returns

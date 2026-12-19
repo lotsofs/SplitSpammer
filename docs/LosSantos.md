@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## CTH — Cleaning the Hood
-
-The ASL's region "Cleaning the Hood": thread `sweet1b`, Sweet counter 1 to 2, settings `cth` (on) with marker, start, intro end, after visiting B Dup, approaching the dealer (tooltip: skipped in common speedruns), the cutscene after killing the dealer, arriving at the crack den, the den cleared, arriving back at Grove Street, and the pass. Reads the act (1 B Dup visited, 3 crack den), then the dialogue block (4, 1, 7), then the dialogue length (7 means the intro ended), then the den-cleared flag.
-
-Watchers: `$452`, candidates `43@` `killed_all_crack_fucks`, `87@` `sweet1b_chat_switch`, `91@` `sweet1b_cell_index_end`, `102@` `flag_sweet1b`. Shares `87@` with WST and AYG.
-
-**Evidence:** read 2026-11-15, region "Cleaning the Hood".
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event, the dealer one by talking to him instead of skipping him.
-
-**Docs when done:** as porting.md, step 7.
-
 ## DTH — Drive-Thru
 
 The ASL's region "Drive-Thru": thread `sweet3`, Sweet counter 2 to 3, settings `dt` (on) with marker, start, events from the dialogue block (1 intro end, with a tooltip; 2 chase start; 3 Ballas killed; 4 and 5 the cutscene back at Grove Street starting and ending; 6 arriving at Big Smoke's house) and the pass. Its mission name is registered as "Drive-thru", with a lower-case t, unlike the setting's label.

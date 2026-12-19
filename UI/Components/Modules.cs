@@ -32,6 +32,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new CleaningTheHood();
 			yield return new DriveThru();
 			yield return new NinesAndAKs();
+			yield return new DriveBy();
 			yield return new Firefighter();
 			yield return new Tags();
 			yield return new PhoneCalls();

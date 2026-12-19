@@ -75,6 +75,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		long? onMissionRoseMs;
 		bool markerTextSeen;
 		long? lastSplitMs;
+		// Not the ASL: what modules clear when the timer is reset, for state of their own that lasts a run
+		readonly List<Action> resetActions = new List<Action>();
 
 		public WatcherSet Watchers { get; }
 
@@ -284,7 +286,15 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			markerTextSeen = false;
 			LastStartedMission = "";
 			Watchers.NewContext();
+			foreach (Action action in resetActions)
+				action();
 		}
+
+		/// <summary>
+		/// Not the ASL: an action <see cref="Reset"/> runs at its end, for a module's own state that lasts a run (a window
+		/// that closed). It runs on the poll thread, as the checks do.
+		/// </summary>
+		public void OnReset(Action action) => resetActions.Add(action);
 
 		/// <summary>
 		/// One step, in the ASL runtime's order: while the timer runs, the reset checks and, if none fires, the split
@@ -443,7 +453,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			StringWatcher text = Watchers.GetString("missionStartText");
 			if (!text.Changed)
 				return;
-			TraceLog.Write($"missionStartText: {Quote(text.Old)} -> {Quote(text.Current)}");
+			TraceLog.Write($"missionStartText: {Quote(text.Current)} <- {Quote(text.Old)}");
 			if (string.IsNullOrEmpty(text.Current) || !missionNames.TryGetValue(text.Current, out string id))
 				return;
 			markerTextSeen = true;

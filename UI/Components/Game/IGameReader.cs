@@ -84,6 +84,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int RoadVehiclesDestroyed = 0x779008;
 
+		/// <summary>The wanted level, an int: the number of stars. The ASL's address (its wantedLevel, read by Against All Odds); seen on the running game 2026-12-19, rising as stars appeared after Drive-By.</summary>
+		public const int WantedLevel = 0x7AA420;
+
 		/// <summary>
 		/// The number of tags sprayed, a byte, as the stats show it (CTagManager::ms_numTagged in gta-reversed). From the ASL;
 		/// seen on the running game 2026-12-19: 3 in a save with Tagging up Turf's first three tags sprayed.

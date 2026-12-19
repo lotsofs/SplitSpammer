@@ -31,6 +31,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 - **`settings[id]`** counts a setting only when it and all its ancestors are checked, as `SettingsSnapshot.IsEnabled` does. A check that tests a group setting (Collectibles, the Specific nodes) therefore reads less while that group is off.
 - **Shared watchers:** one watcher per address (`WatcherSet` keeps this whatever names the modules give it). Mission locals are shared by every mission that reads the same `n@`, so in the ASL the first read in a mission could see an Old from another mission, and report Changed where a fresh watcher would not; in the engine that read follows a gap across a new context and counts as unchanged (architecture.md, the watcher rules). The leak names a local differently in each mission (`46@` is `intro1_chat_switch` in Big Smoke and `gang_hassle` in Tagging up Turf). Locals the live ASL reads in more than one mission, from its `watchScmMissionLocalVariables` lists and `GetWatcher` calls (read 2026-11-15): `34@` (CVP, BDS, RUS, HSL, LLS), `35@` (CVP, BDS, HIN, RUS, LLS, TNK), `36@` (NAK, TRK), `40@` (RYD (ported), TUT (ported)), `46@` (BSM (ported), TUT (ported)), `48@` (TUT (ported), NAK), `80@` (WST, HPY), `87@` (CTH, WST, AYG), `88@` (WST, HIN, AYG), `89@` (WST, CTL), `90@` (WST, JBZ, AAO), `97@` and `99@` (STB, AAO), `103@` (CTL, AAO), `106@` (RTF, TRK), `122@` (MGI, LLS), `127@` (SWG, RUS), `128@` (WST, RTF, BHV). Chain counters are read by every mission of their chain and by gang territories and warps.
 - **One split per tick, once per reset**, and the queue order is the order of the checks (already in the engine).
+- **Per-slot reads** (not the ASL): where the ASL adds a watcher for each record of a fixed array (the tags, 100 one-byte watchers), read the whole array with `engine.Watchers.AddBlock(name, offset, bytes)` and `GetBlock`, and compare `Old(i)` with `Current(i)` per record. It is one read a tick instead of hundreds, and gives the same values.
 
 ## Leak names
 
@@ -90,7 +91,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 1799 | `mtbiker_nextRace` | `mtbikerace_selection` | CHL |
 | 1801 | `mtbiker_complete` | `flag_mtbike_passed_1stime` | CHL |
 | 729–759 | `Property1`–`Property31` | `already_bought_house[1]`–`[31]` | PRP |
-| 1519 | `TagAll` | `flag_returned_tags` | TAG |
+| 1519 | `TagAll` | `flag_returned_tags` | TAG (ported) |
 | 1516 | `OysterAll` | `returned_oysters_flag` | PKP |
 | 1517 | `HorseshoeAll` | `flag_returned_shoehorses` | PKP |
 | 1518 | `SnapshotAll` | `flag_returned_snapshots` | PKP |

@@ -84,6 +84,25 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int RoadVehiclesDestroyed = 0x779008;
 
+		/// <summary>
+		/// The number of tags sprayed, a byte, as the stats show it (CTagManager::ms_numTagged in gta-reversed). From the ASL;
+		/// seen on the running game 2026-12-19: 3 in a save with Tagging up Turf's first three tags sprayed.
+		/// </summary>
+		public const int TagsSprayed = 0x69AD74;
+		/// <summary>
+		/// The 100 tag records, in the game's order, which isn't the ehgames.com map's (CTagManager::ms_tagDesc). From the ASL;
+		/// seen on the running game 2026-12-19: the int before the total holds 100, the count of tags.
+		/// </summary>
+		public const int TagRecords = 0x69A8C0;
+		public const int TagRecordSize = 8;
+		public const int TagCount = 100;
+		/// <summary>
+		/// Where a tag's paint is in its record, a byte: 0 unsprayed, 255 fully sprayed, 229 or more counts as sprayed (the
+		/// ASL's notes). The record's first 4 bytes point at the tag's building, which gives its position (seen 2026-12-19:
+		/// slots 37 to 39, sprayed, are by Grove Street, where Tagging up Turf starts).
+		/// </summary>
+		public const int TagAlpha = 4;
+
 		/// <summary>Module offset of SCM global variable $n.</summary>
 		public static int ScmGlobal(int n) => ScmGlobalBase + n * 4;
 

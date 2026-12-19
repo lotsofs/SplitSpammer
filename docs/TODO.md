@@ -19,7 +19,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled, and its retry not trying the first marker and start; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside the CHC4A area, arriving in the area by driving in from GAN1, a car destroyed outside it, the arrival's and car's options, and a fail mid-level; Tagging up Turf's splits, a fail and retry, and whether mission locals start at 0 | Medium |
+| [LIV](Live.md#liv--seen-working-on-the-running-game) | Missions | Ported missions not yet fully seen splitting in LiveSplit on the running game: a marker entered with the replay trick hiding its title (Big Smoke, Ryder and Ryder's retry), Ryder after loading an earlier save and disabled, and its retry not trying the first marker and start; Firefighter's Firetruck entered on a mission, after Ryder, in the ladder truck and just outside the CHC4A area, arriving in the area by driving in from GAN1, a car destroyed outside it, the arrival's and car's options, and a fail mid-level; Tagging up Turf's splits, a fail and retry, and whether mission locals start at 0; the tags: a tag splitting its total, a loaded save splitting nothing, and the rewards | Medium |
 
 ## Porting groundwork — [Groundwork.md](Groundwork.md)
 
@@ -189,8 +189,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [TAG](Other.md#tag--tags) | Collectibles | Port the tags: rewards, total and each of 100; fix the total's off-by-one (the first tag splits "2 Tags") | Low |
-| [PKP](Other.md#pkp--horseshoes-snapshots-and-oysters) | Collectibles | Port horseshoes, snapshots and oysters: rewards, totals and each pickup, whose records move and are found again by a signature scan; the totals have the same off-by-one | Low |
+| [PKP](Other.md#pkp--horseshoes-snapshots-and-oysters) | Collectibles | Port horseshoes, snapshots and oysters: rewards, totals and each pickup, whose records move and are found again by a signature scan; the ASL's totals are off by one (the first splits "2") | Low |
 | [USJ](Other.md#usj--unique-stunt-jumps) | Collectibles | Port the stunt jumps: totals found and completed, and each of 70 behind a pointer (PTW); the same off-by-one | Low |
 | [GTR](Other.md#gtr--gang-territories) | Other | Port gang territories: the held count and each territory's fight and waves, in Los Santos and Return to Los Santos, from 378 territory records | Low |
 | [WRP](Other.md#wrp--death-and-busted-warps) | Other | Port the death and busted warps from `pedStatus` (PTW); fix the King in Exile warp, which reads the Badlands counter; add the old warps as their missions arrive | Low |

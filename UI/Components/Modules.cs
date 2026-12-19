@@ -21,7 +21,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 	public static class Modules
 	{
-		/// <summary>Every module: the timer control first, then the missions in the ASL's story order. Adding a mission is one line here.</summary>
+		/// <summary>Every module: the timer control first, then the missions in the ASL's story order, then the side missions and the collectibles. Adding a mission is one line here.</summary>
 		public static IEnumerable<IModule> All()
 		{
 			yield return new TimerControl();
@@ -30,6 +30,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new Ryder();
 			yield return new TaggingUpTurf();
 			yield return new Firefighter();
+			yield return new Tags();
 		}
 	}
 }

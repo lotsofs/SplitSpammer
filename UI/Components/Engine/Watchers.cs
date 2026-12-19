@@ -179,6 +179,57 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	}
 
 	/// <summary>
+	/// A run of bytes at a module offset, read in one call, with the bytes it had at the previous read: for an array of
+	/// records that would otherwise take a watcher per record, such as the tags. Not the ASL, which watches each record's
+	/// byte on its own; one read of the whole array gives the same values in a single ReadProcessMemory.
+	/// </summary>
+	public class BlockWatcher : Watcher
+	{
+		byte[] old;
+		byte[] current;
+		byte[] buffer;
+		bool hasValue;
+
+		internal int ModuleOffset { get; }
+		internal int Bytes => buffer.Length;
+
+		internal BlockWatcher(int moduleOffset, int bytes)
+		{
+			ModuleOffset = moduleOffset;
+			old = new byte[bytes];
+			current = new byte[bytes];
+			buffer = new byte[bytes];
+		}
+
+		/// <summary>The byte at <paramref name="index"/> at the previous read; 0 before the first.</summary>
+		public byte Old(int index) => old[index];
+
+		/// <summary>The byte at <paramref name="index"/> at the last read; 0 before the first.</summary>
+		public byte Current(int index) => current[index];
+
+		// The rules of IntWatcher: a failed read keeps Current, so Old becomes equal to it. The first read and a read after a
+		// gap count as unchanged, and here Old is set to the bytes read, so a check comparing Old and Current sees no change.
+		internal override void Update(IGameReader reader, bool afterGap)
+		{
+			if (!reader.TryReadBytes(ModuleOffset, buffer))
+			{
+				Array.Copy(current, old, current.Length);
+				Changed = false;
+				return;
+			}
+			// Rotate the arrays: the last read becomes Old, the new one Current, and the old Old is the next buffer
+			byte[] spare = old;
+			old = current;
+			current = buffer;
+			buffer = spare;
+			if (afterGap || !hasValue)
+				Array.Copy(current, old, current.Length);
+			Changed = hasValue && !old.SequenceEqual(current);
+			hasValue = true;
+		}
+	}
+
+	/// <summary>
 	/// The memory the checks watch. A watcher is read lazily, at most once per tick, when a check asks for it, as the ASL's
 	/// GetWatcher does: the lazy reads decide what Old is, so they are kept exact. Old is the value at the last read, so a
 	/// change in a tick in which a check skipped the read is seen on the next one; but unlike the ASL, a read after a gap
@@ -193,6 +244,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		readonly Dictionary<string, Watcher> byName = new Dictionary<string, Watcher>();
 		readonly Dictionary<MemoryLocation, IntWatcher> intsByLocation = new Dictionary<MemoryLocation, IntWatcher>();
 		readonly Dictionary<MemoryLocation, StringWatcher> stringsByLocation = new Dictionary<MemoryLocation, StringWatcher>();
+		readonly Dictionary<int, BlockWatcher> blocksByOffset = new Dictionary<int, BlockWatcher>();
 		readonly HashSet<Watcher> readThisTick = new HashSet<Watcher>();
 		// The watchers that keep something across reads and drop it on a new context
 		readonly List<Watcher> contextWatchers = new List<Watcher>();
@@ -268,6 +320,33 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		}
 
 		/// <summary>
+		/// A run of bytes at a module offset, read in one call (<see cref="GetBlock"/>). The same sharing rules as for ints
+		/// apply: one watcher per offset, an offset watched with another size throws.
+		/// </summary>
+		public void AddBlock(string name, int moduleOffset, int bytes)
+		{
+			if (bytes < 1)
+				throw new ArgumentException("A block watcher reads at least 1 byte, not " + bytes);
+			if (byName.TryGetValue(name, out Watcher named))
+			{
+				if (named is BlockWatcher same && same.ModuleOffset == moduleOffset && same.Bytes == bytes)
+					return;
+				throw new ArgumentException($"The watcher name {name} is already used for {Describe(named)}, not {DescribeBlock(moduleOffset, bytes)}");
+			}
+			if (blocksByOffset.TryGetValue(moduleOffset, out BlockWatcher watcher))
+			{
+				if (watcher.Bytes != bytes)
+					throw new ArgumentException($"{name}: {DescribeBlock(moduleOffset, bytes)} is already watched as {watcher.Bytes} bytes");
+			}
+			else
+			{
+				watcher = new BlockWatcher(moduleOffset, bytes);
+				blocksByOffset.Add(moduleOffset, watcher);
+			}
+			byName.Add(name, watcher);
+		}
+
+		/// <summary>
 		/// playerPosition: CJ's position (<see cref="GetPosition"/>), with tests for being in, entering and leaving a box.
 		/// </summary>
 		public void AddPlayerPosition() => AddSingle("playerPosition", () => new PositionWatcher());
@@ -295,6 +374,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			{
 				case IntWatcher i: return Describe(i.Location, i.Bytes, i.WhenNull);
 				case StringWatcher s: return Describe(s.Location, s.Bytes);
+				case BlockWatcher b: return DescribeBlock(b.ModuleOffset, b.Bytes);
 				default: return watcher.GetType().Name;
 			}
 		}
@@ -303,6 +383,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			$"{bytes} bytes at {location}" + (whenNull.HasValue ? $" ({whenNull.Value} on a null pointer)" : "");
 
 		static string Describe(MemoryLocation location, int bytes) => $"a string of {bytes} bytes at {location}";
+
+		static string DescribeBlock(int moduleOffset, int bytes) => $"a block of {bytes} bytes at +0x{moduleOffset:X}";
 
 		/// <summary>An SCM global variable, $n.</summary>
 		public void AddScmGlobal(string name, int n) => Add(name, GameAddresses.ScmGlobal(n));
@@ -346,6 +428,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public PositionWatcher GetPosition(string name) => Get<PositionWatcher>(name);
 
 		public ZoneWatcher GetZone(string name) => Get<ZoneWatcher>(name);
+
+		public BlockWatcher GetBlock(string name) => Get<BlockWatcher>(name);
 
 		T Get<T>(string name) where T : Watcher
 		{

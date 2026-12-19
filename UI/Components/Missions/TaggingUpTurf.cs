@@ -9,7 +9,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	public class TaggingUpTurf : IModule
 	{
 		static readonly StoryMission Mission = new StoryMission("sweet1", "Tagging up Turf", "sweet1", "LS_Sweet",
-			tooltip: "Specific tags involved are 39, 38, 37, 63, 64 & 62");
+			// The ASL's tooltip gives the tags' memory slots (39, 38, 37, 63, 64, 62); these are their numbers on the map, as the
+			// Specific tags settings show them
+			tooltip: "Specific tags involved are 3, 2, 1, 27, 28 & 26");
 
 		const string sweet1_introCutsceneEnded = "sweet1_introCutsceneEnded";
 		const string sweet1_sweetTagCutsceneEnded = "sweet1_sweetTagCutsceneEnded";

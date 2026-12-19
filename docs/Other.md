@@ -4,23 +4,9 @@ Detail for the collectibles and other rows of [TODO.md](TODO.md): the live ASL's
 
 Dependencies: TST's harness for the live ones. USJ and WRP also need PTW. PKP needs a signature scan and watchers that can move. GTR reads the Sweet, C.R.A.S.H., finale and Mansion counters and `thread`; WRP reads the Badlands, King in Exile, Catalina and Truth counters. The live ones are ported as [porting.md](porting.md) says; the dead-code ones are built as the note at the top of [SideMissions.md](SideMissions.md) says.
 
-The per-slot ones (TAG, PKP, USJ, GTR) read hundreds of watchers a tick while their Specific settings are on; the ASL repo's item BLK (`reference\Defects.md`) planned block reads instead. Port them watcher for watcher first, so the comparison holds, and consider block reads afterwards. They also add hundreds to thousands of settings, so check how the settings panel copes with the tree that size.
+The per-slot ones (PKP, USJ, GTR) read hundreds of watchers a tick in the ASL while their Specific settings are on; the ASL repo's item BLK (`reference\Defects.md`) planned block reads instead. Read each array of records in one `BlockWatcher` (`WatcherSet.AddBlock`), as the tags do (`UI\Components\Collectibles\Tags.cs`), where the records sit back to back at a fixed place. They also add hundreds to thousands of settings, so check how the settings panel copes with the tree that size.
 
 Everything here is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section.
-
-## TAG — Tags
-
-The ASL's regions "Collectibles info & settings" and "Tags": settings `Collectibles` (off) holding `Tags` (off; its label is its id), with "All Tags (Rewards Given)", "Total Collected" (100 counts) and "Specific Tags" (100 tags, labelled in the order of the ehgames.com map list through the ASL's index table), each with a tooltip. The check reads the rewards flag (0 to 1), the total (a rise splits that count; otherwise it returns once the old total is 100 or more), returns unless Specific Tags is on, then reads the tags in memory order until one crosses from 228 or less to 229 or more, and splits it.
-
-Watchers: `$1519` (`flag_returned_tags`), the total at `+0x69AD74` (1 byte), the 100 tags at `+0x69A8C0 + 4 + 8 * i` (1 byte each).
-
-**Evidence:** read 2026-11-15, regions "Collectibles info & settings" and "Tags". Defect: the total's setting for i is labelled "i + 1 Tags", but the check splits the id for the new total, so the first tag splits "2 Tags" and the hundredth names no setting. The same is true of the horseshoe, snapshot, oyster and stunt jump totals (PKP, USJ).
-
-**Plan:** as porting.md; fix the off-by-one (a fix, outside the comparison for those ids). The index table is game data; port it as data. Adds the `Collectibles` node.
-
-**Verify:** the comparison passes apart from the totals; in LiveSplit, spraying a tag splits its total, its specific tag, and on the last one the rewards.
-
-**Docs when done:** as porting.md, step 7; the changelog gets a collectibles entry.
 
 ## PKP — Horseshoes, snapshots and oysters
 
@@ -28,9 +14,9 @@ The ASL's region "Snapshots, Horseshoes, & Oysters", with its settings in "Colle
 
 Watchers: `$1517` (`flag_returned_shoehorses`), `$1518` (`flag_returned_snapshots`), `$1516` (`returned_oysters_flag`), the totals at `+0x7791E4`, `+0x7791BC`, `+0x7791EC` (1 byte), and the 150 records starting at `+0x578EE4` until moved.
 
-**Evidence:** read 2026-11-15. The totals have TAG's off-by-one. Reads depend on settings (`Collectibles`, the Specific nodes).
+**Evidence:** read 2026-11-15. The totals are off by one: a total's setting for i is labelled "i + 1", but the check splits the id of the new total, so the first pickup splits "2 …" and the last names no setting. Reads depend on settings (`Collectibles`, the Specific nodes).
 
-**Plan:** as porting.md, with two engine pieces first: a signature scan of the game's module in `IGameReader` (the ASL uses LiveSplit's `SignatureScanner` with `??` wildcards) and a way to move a watcher to a new address that behaves like the ASL's replacement watchers (a new watcher: its first read counts as unchanged). Port the identifier tables as data. Fix the off-by-one as TAG does.
+**Plan:** as porting.md, with two engine pieces first: a signature scan of the game's module in `IGameReader` (the ASL uses LiveSplit's `SignatureScanner` with `??` wildcards) and a way to move a watcher to a new address that behaves like the ASL's replacement watchers (a new watcher: its first read counts as unchanged). Port the identifier tables as data. Fix the off-by-one as the tags do: id n for n collected. Guard against a loaded save as the tags do: a total rising by more than 1, or more than one pickup collected in a tick, splits nothing and logs an unmet condition.
 
 **Verify:** the comparison passes apart from the totals, including a relocation; in LiveSplit, a pickup of each kind, then loading a save and collecting another.
 
@@ -42,9 +28,9 @@ The ASL's region "Stunt Jumps", with its settings in "Collectibles info & settin
 
 Watchers: the totals at `+0x779064` (completed) and `+0x779060` (found) (1 byte), and 70 two-byte records behind a pointer, `[[+0x69A888] + 0] + 0x40 + 0x44 * i` (PTW).
 
-**Evidence:** read 2026-11-15, region "Stunt Jumps". The totals have TAG's off-by-one. The ASL's ids contain spaces (`Completed Stunt JumpEach3`); ours are new anyway.
+**Evidence:** read 2026-11-15, region "Stunt Jumps". The totals have PKP's off-by-one. The ASL's ids contain spaces (`Completed Stunt JumpEach3`); ours are new anyway.
 
-**Plan:** as porting.md; fix the off-by-one as TAG does.
+**Plan:** as porting.md; fix the off-by-one and guard against a loaded save as the tags do (PKP).
 
 **Verify:** the comparison passes apart from the totals; in LiveSplit, finding and completing a jump.
 

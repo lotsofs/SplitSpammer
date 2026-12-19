@@ -36,7 +36,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					yield return node;
 		}
 
-		/// <summary>The tree the component ships with: the ASL header nodes, then each mission module's settings.</summary>
+		/// <summary>The tree the component ships with: the ASL header nodes, then each module's settings.</summary>
 		public static SettingsTree Build()
 		{
 			var tree = new SettingsTree();
@@ -47,6 +47,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			tree.Add("LS_Sweet", "Sweet", true, null, "LS");
 			// Its children mix groups and missions, so each group under it is added by its first module
 			tree.Add("SideMissions", "Side missions", true, null, "Splits");
+			tree.Add("Collectibles", "Collectibles", false, null, "Splits");
 			foreach (IModule module in Modules.All())
 				module.AddSettings(tree);
 			return tree;

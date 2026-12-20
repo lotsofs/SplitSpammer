@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## SWG — Sweet's Girl
-
-The ASL's region "Sweet's Girl": thread `hoods5`, Sweet counter 5 to 6, settings `sg` (on) with marker, start, events from the stage (2 intro end, 3 enemies killed, 4 phone call end, 5 marker entered with a four-door car, 6 chase start, 7 arrival at Sweet's house) and the pass.
-
-Watchers: `$452`, candidate `127@` `sw5_flag` (the leak's script is `sweet5`). Shares `127@` with RUS.
-
-**Evidence:** read 2026-11-15, region "Sweet's Girl".
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
 ## CVP — Cesar Vialpando
 
 The ASL's region "Cesar Vialpando": thread `sweet6`, Sweet counter 6 to 7, settings `cv` (on) with marker, start, events (intro end; at the mod shop: arriving, the cutscene starting and ending, entering, leaving; the car meet: arriving, the wager screen, the wager placed, the dance starting and ending; the final cinematic) and the pass. All come from the sub-stage changing, picked by the stage (a stage.sub-stage table in the ASL's comment).

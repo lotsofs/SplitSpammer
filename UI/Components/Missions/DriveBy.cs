@@ -207,10 +207,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				// Drive-By's thread runs on for a moment after the pass sets the counter
 				// Two stars at least: one alone doesn't count
 				if (!engine.IsRunning(Mission.Thread) && wanted.Changed && wanted.Old < 2 && wanted.Current >= 2)
-				{
-					TraceLog.Write("wanted level: " + wanted.Current + " <- " + wanted.Old);
 					return sweet4_wantedLevelGained;
-				}
 				return null;
 			});
 		}

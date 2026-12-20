@@ -2,7 +2,7 @@
 
 Detail for the Los Santos rows of [TODO.md](TODO.md): the live ASL's Los Santos missions after In the Beginning, one item each, in the ASL's order.
 
-Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Ogloc`, `LS_Crash`, `LS_Ryder`, `LS_Cesar`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet` and `LS_Smoke` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
+Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Crash`, `LS_Ryder`, `LS_Cesar`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke` and `LS_Ogloc` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
@@ -87,20 +87,6 @@ Watchers: `$454`, `$6898` (`smokeshoot_s4flag`), `90@` `smoke_s4flag`, `243@` `f
 **Plan:** as porting.md.
 
 **Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
-## LAB — Life's a Beach
-
-The ASL's region "Life's a Beach": thread `music1`, OG Loc counter 0 to 1, settings `lab` (on) with marker, start, the cutscene near the party, the van entered, and the pass.
-
-Watchers: `$455` (`flag_strap_mission_counter`), candidates `207@` `m1_player_entered_sound_van`, `279@` `m1_cutscene_skipped` (the leak's script is `strap1`).
-
-**Evidence:** read 2026-11-15, region "Life's a Beach". The ASL's comment lists two more locals it could not make reliable.
-
-**Plan:** as porting.md. Adds the `LS_Ogloc` node.
-
-**Verify:** the comparison passes; in LiveSplit, both events.
 
 **Docs when done:** as porting.md, step 7.
 

@@ -57,7 +57,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 2414 | `d_cut2` | `played_cut2_before_crash4` | DOB |
 | 454 | `ls_smoke_chain` | `flag_smoke_mission_counter` | OGL, RDG (ported), WST, JBZ |
 | 6898 | `jb_atriumStage` | `smokeshoot_s4flag` | JBZ |
-| 455 | `ls_ogloc_chain` | `flag_strap_mission_counter` | LAB, MDR, MGI, HPY |
+| 455 | `ls_ogloc_chain` | `flag_strap_mission_counter` | LAB (ported), MDR, MGI, HPY |
 | 456 | `ls_crash_chain` | `flag_crash_mission_counter` | BDS, GRI, GTR, RSK |
 | 453 | `ls_ryder_chain` | `flag_ryder_mission_counter` | HIN, CTL, RUS |
 | 457 | `ls_cesar_chain` | `flag_cesar_mission_counter` | HSL |

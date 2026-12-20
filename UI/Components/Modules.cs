@@ -35,6 +35,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new DriveBy();
 			yield return new OgLoc();
 			yield return new RunningDog();
+			yield return new LifesABeach();
 			yield return new Firefighter();
 			yield return new Tags();
 			yield return new PhoneCalls();

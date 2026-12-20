@@ -28,6 +28,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	{
 		// While playing time is below this nothing splits: memory values still change after loading a save
 		const int MinPlayingTime = 600;
+		// A bigger step in playing time between two ticks is a save load or a new game, not time passing
+		const int MaxPlayingTimeStep = 2000;
+		// A step back up to this long is a replay that ended between two ticks, not a save load
+		const int MaxPlayingTimeStepBack = 1000;
+		// No split for this long after a save load: loading rewrites the values the checks watch. The ASL's 600 ms.
+		public const int SaveLoadHoldMs = 600;
 		// The optional double-split prevention: a split this soon after the previous one is skipped
 		const int DoubleSplitCooldownMs = 2500;
 		public const string DoubleSplitSetting = "timer_doubleSplitPrevention";
@@ -75,6 +81,11 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		long? onMissionRoseMs;
 		bool markerTextSeen;
 		long? lastSplitMs;
+		// When a save load was last seen, and the tick playing time was last read in (a gap makes its step meaningless)
+		long? lastSaveLoadMs;
+		int tickNumber;
+		int playingTimeReadTick = -2;
+		int replaySeenTick = -2;
 		// Not the ASL: what modules clear when the timer is reset, for state of their own that lasts a run
 		readonly List<Action> resetActions = new List<Action>();
 
@@ -104,6 +115,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// one: for a check that splits as a script starts, once, rather than while it runs.
 		/// </summary>
 		public bool HasStarted(string thread) => scripts.HasStarted(thread);
+
+		/// <summary>
+		/// Whether a save load was seen less than <see cref="SaveLoadHoldMs"/> ago: the game loading, or playing time stepping
+		/// more than 1 s back or 2 s forward between two ticks with no replay playing. TrySplit and TrySkip let nothing through then.
+		/// </summary>
+		public bool SaveLoadedRecently => lastSaveLoadMs.HasValue && nowMs() - lastSaveLoadMs.Value < SaveLoadHoldMs;
 
 		/// <summary>
 		/// The marker text of the mission whose marker was entered in this tick, or null: from the text itself, or, when the
@@ -139,6 +156,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// Not the ASL: $ONMISSION, which every marker script sets to 1 as its marker is entered, in the frame it shows the
 			// mission's title (and so does a save point, while its menu is open). Read by the marker fallback.
 			Watchers.AddScmGlobal("flag_player_on_mission", 409);
+			// Not the ASL: set for a frame or two while a save loads, read every tick for the hold after a load
+			Watchers.Add("gameLoading", GameAddresses.GameLoading, 1);
+			// Not the ASL: 1 while a replay plays, read every tick so a replay's playing time isn't taken for a save load
+			Watchers.Add("replayMode", GameAddresses.ReplayMode, 1);
 		}
 
 		/// <summary>
@@ -207,6 +228,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public bool TrySplit(string id)
 		{
 			// Every call is logged, so the trace shows which splits happen, and why one didn't reach the timer
+			// Not counted as done: the event may still come once the game has loaded
+			if (SaveLoadedRecently)
+			{
+				TraceLog.Write("split prevented (a save loaded just before): " + id);
+				return false;
+			}
 			if (!done.Add(id))
 			{
 				TraceLog.Write("split prevented (already done): " + id);
@@ -238,6 +265,11 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public bool TrySkip(string id)
 		{
+			if (SaveLoadedRecently)
+			{
+				TraceLog.Write("skip prevented (a save loaded just before): " + id);
+				return false;
+			}
 			if (!done.Add(id))
 			{
 				TraceLog.Write("skip prevented (already done): " + id);
@@ -303,6 +335,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public TimerAction Tick(TimerPhase phase)
 		{
 			Watchers.NewTick();
+			tickNumber++;
 			if (reader.Status != GameStatus.Found)
 			{
 				// What is read next comes from another game, or from one that went on without us
@@ -365,6 +398,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			IntWatcher playingTime = Watchers.Get("playingTime");
 			IntWatcher parachuteSpawned = Watchers.Get("para_pickup_flag");
 			IntWatcher introPassed = Watchers.Get("game_starts_from_scratch");
+			SaveLoadStep(playingTime);
 			if (parachuteSpawned.Current == 0 && introPassed.Current == 0)
 				return false;
 			if (playingTime.Current < MinPlayingTime)
@@ -424,6 +458,29 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			LastSplitId = next.Id;
 			skip = next.Skip;
 			return true;
+		}
+
+		// Not the ASL, whose hold after a load never ran (the line setting its time is commented out): a save load is the
+		// loading byte set, which lasts a frame or two (seen 2026-12-20), or playing time stepping more than 1 s back or 2 s
+		// forward between two ticks, which a poll can't miss. A replay moves playing time too (seen 2026-12-20: it shows
+		// 1865952 while the replay plays, and is put back as it ends, sometimes a little earlier), so a step in a tick with
+		// the replay byte set, or the tick after one, doesn't count.
+		void SaveLoadStep(IntWatcher playingTime)
+		{
+			int loading = Watchers.Get("gameLoading").Current;
+			bool replay = Watchers.Get("replayMode").Current != 0;
+			bool afterReplay = replay || replaySeenTick == tickNumber - 1;
+			if (replay)
+				replaySeenTick = tickNumber;
+			bool consecutive = playingTimeReadTick == tickNumber - 1;
+			playingTimeReadTick = tickNumber;
+			int step = playingTime.Current - playingTime.Old;
+			bool jumped = consecutive && !afterReplay && (step < -MaxPlayingTimeStepBack || step > MaxPlayingTimeStep);
+			if (loading == 0 && !jumped)
+				return;
+			if (!SaveLoadedRecently)
+				TraceLog.Write($"save load seen (loading byte {loading}, playing time {playingTime.Old} -> {playingTime.Current}): no split for {SaveLoadHoldMs} ms");
+			lastSaveLoadMs = nowMs();
 		}
 
 		// The ASL's "Starting a certain mission": the first script in the active list is probably the one started last

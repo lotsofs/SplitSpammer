@@ -111,6 +111,13 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int GameLoading = 0x7A67A5;
 
+		/// <summary>
+		/// The replay mode, a byte (CReplay::Mode): 1 while a replay plays back, 0 otherwise. Seen on the running game with a
+		/// probe, 2026-12-20: 1 for 15 to 31 ms at each replay trick, playing time showing 1865952 from the next frame and put
+		/// back in the frame the byte returned to 0; a save load left it 0.
+		/// </summary>
+		public const int ReplayMode = 0x643088;
+
 		/// <summary>The wanted level, an int: the number of stars. The ASL's address (its wantedLevel, read by Against All Odds); seen on the running game 2026-12-19, rising as stars appeared after Drive-By.</summary>
 		public const int WantedLevel = 0x7AA420;
 

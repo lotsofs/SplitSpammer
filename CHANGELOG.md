@@ -7,6 +7,7 @@ What changed for users of the SplitSpammer component in each release. There are 
 ### Added
 
 - The timer starts by itself when a new game starts, the moment the game's playing time starts counting after the loading screen, and a running timer is reset and started again then, also after Start New Game from the pause menu. Loading a save, from either menu, and going to the main menu never start or reset it. Both can be turned off under Timer in the settings. An option there blocks a second split within 2.5 seconds of the previous one (off by default).
+- No split comes within 0.6 seconds of loading a save, since loading changes the values the splits watch (for example, a mission's script stopping). A split held back this way can still come later.
 - Splitting on the Los Santos story missions, in the settings under Story missions > Los Santos:
   - In the Beginning: when the intro cutscenes end or are skipped, when the bicycle arrow goes away, and at the "Grove Street - Home" line. All off by default.
   - Big Smoke: entering its marker, the mission starting, the "Sweet & Kendl" title, "Get on the bike" after the funeral, the parking lot cutscene starting and ending, the Grove Street cutscene starting, and the mission passed (on by default). After the pass: entering CJ's house, the end of the save point camera there, leaving the house, and having left it (when Ryder's marker appears). "Entering CJ's house" also splits if you enter some other buildings first.

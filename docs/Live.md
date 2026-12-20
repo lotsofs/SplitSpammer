@@ -6,6 +6,7 @@ Detail for the LIV row of [TODO.md](TODO.md): things built and checked headless,
 
 ### Starting a run
 
+19. **Hold after a save load.** Load saves where a split could misfire: after passing a Courier city and before the mission ends (with "Courier <city> ended" checked). Nothing splits, and the log has a `save load seen` line, then `split prevented (a save loaded just before)` for the split. Use the replay trick at a mission marker: no `save load seen` line, and the marker and start still split. Checked headless 2026-12-20; a probe that day saw replays move playing time (to 1865952 while playing, and up to 11.6 s back as they ended) with the replay byte set, and the loading byte never.
 16. **Timer.** With the timer running, load saves from the pause menu (a dozen or so, since the old check only fired on some loads), start the game from scratch and load a save from the main menu: the timer neither resets nor starts, and the log has no `timer:` line. Start a new game from the pause menu and from the main menu: each resets and starts the timer once, as playing time starts counting (from the main menu that is about a second after the screen shows the game; in the log one `timer: restart` and no `timer: start` right after it). Checked 2026-12-20 by replaying a probe's recording of those actions through the engine, every pair of recorded states up to four apart: only the two new games started it.
 
 ### Playing a story mission

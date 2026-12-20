@@ -50,7 +50,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 676 | `r_barberBought` | `flag_changed_hair_intro2` | RYD (ported) |
 | 1514 | `r_fail` | `can_skip_smoking_cutscene` | RYD (ported) |
 | 88 | — | `flag_menace_buyfood` | RYD (ported), a split the ASL lacks |
-| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB to LSP, GTR, RSK |
+| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB to LSP, GTR, RSK; the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, `UI\Components\Other\Saving.cs`) |
 | 6637 | `db_stage` | `sw4_stage` | DBY (ported) |
 | 6640–6655 | `db_kill0`–`15` | `sw4_hood_dead[0]`–`[15]` | DBY (ported) |
 | 2577 | `d_cut1` | `flag_gang_war_active` | DOB |
@@ -60,7 +60,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 455 | `ls_ogloc_chain` | `flag_strap_mission_counter` | LAB (ported), MDR, MGI, HPY |
 | 456 | `ls_crash_chain` | `flag_crash_mission_counter` | BDS, GRI, GTR, RSK |
 | 453 | `ls_ryder_chain` | `flag_ryder_mission_counter` | HIN, CTL, RUS |
-| 457 | `ls_cesar_chain` | `flag_cesar_mission_counter` | HSL |
+| 457 | `ls_cesar_chain` | `flag_cesar_mission_counter` | HSL; the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, 0 until High Stakes, Low-Rider is passed) |
 | 2336 | `hslr_raceStart` | `cs1_race_is_go` | HSL |
 | 458 | `ls_final_chain` | `flag_la1fin1_mission_counter` | RTF, TGS, GTR |
 | 493 | `bl_intro_chain` | `flag_bcrash_mission_counter` | BDL, WRP |

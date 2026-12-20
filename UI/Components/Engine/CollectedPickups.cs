@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace LiveSplit.UI.Components.SplitSpammer
 {
-	/// <summary>A pickup collected in this tick: its handle, its slot in the pickup records, and where it is.</summary>
+	/// <summary>A pickup collected in this tick: its handle, its slot in the pickup records, where it is and its model.</summary>
 	public readonly struct CollectedPickup
 	{
 		public int Handle { get; }
@@ -11,12 +11,15 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// <summary>False when its record couldn't be read.</summary>
 		public bool HasPosition { get; }
 		public Position Position { get; }
+		/// <summary>Its model, such as <see cref="GameAddresses.SavePickupModel"/>; 0 when its record couldn't be read.</summary>
+		public int Model { get; }
 
-		public CollectedPickup(int handle, bool hasPosition, Position position)
+		public CollectedPickup(int handle, bool hasPosition, Position position, int model)
 		{
 			Handle = handle;
 			HasPosition = hasPosition;
 			Position = position;
+			Model = model;
 		}
 	}
 
@@ -31,8 +34,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// The index (a short and two bytes of padding), then the handles
 		const int ListOffset = GameAddresses.CollectedPickups - GameAddresses.CollectedPickupIndex;
 		readonly byte[] block = new byte[ListOffset + GameAddresses.CollectedPickupCount * 4];
-		// A record's position: three shorts
-		readonly byte[] recordBytes = new byte[6];
+		// A record from its position to its model
+		readonly byte[] recordBytes = new byte[GameAddresses.PickupModel + 2 - GameAddresses.PickupPosition];
 		readonly int[] entries = new int[GameAddresses.CollectedPickupCount];
 		readonly List<CollectedPickup> newOnes = new List<CollectedPickup>();
 		int index;
@@ -81,9 +84,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			int slot = handle & 0xFFFF;
 			if (slot >= GameAddresses.PickupCount
 				|| !reader.TryReadBytes(GameAddresses.Pickups + slot * GameAddresses.PickupRecordSize + GameAddresses.PickupPosition, recordBytes))
-				return new CollectedPickup(handle, false, default);
+				return new CollectedPickup(handle, false, default, 0);
 			return new CollectedPickup(handle, true, new Position(
-				BitConverter.ToInt16(recordBytes, 0) / 8f, BitConverter.ToInt16(recordBytes, 2) / 8f, BitConverter.ToInt16(recordBytes, 4) / 8f));
+				BitConverter.ToInt16(recordBytes, 0) / 8f, BitConverter.ToInt16(recordBytes, 2) / 8f, BitConverter.ToInt16(recordBytes, 4) / 8f),
+				BitConverter.ToInt16(recordBytes, GameAddresses.PickupModel - GameAddresses.PickupPosition));
 		}
 	}
 }

@@ -44,6 +44,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new Tags();
 			yield return new Oysters();
 			yield return new PhoneCalls();
+			yield return new Saving();
 		}
 	}
 }

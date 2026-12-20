@@ -118,6 +118,23 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int ReplayMode = 0x643088;
 
+		/// <summary>
+		/// A byte, 1 while the front-end menu shows (the pause menu, or a save icon's save menu), 0 in the game. Seen on the
+		/// running game with a probe, 2026-12-20, changing as the menu opened and closed.
+		/// </summary>
+		public const int MenuActive = 0x7A67A4;
+
+		/// <summary>
+		/// The front-end menu's current page, a byte. Seen on the running game with a probe, 2026-12-20: a save icon opens
+		/// the slot list (16), choosing a used slot asks to overwrite it (17), saving shows 18 for a frame and
+		/// then <see cref="MenuPageSaveDone"/>. The pause menu used pages 0 to 6, 9, 10, 28, 33, 35 to 39, 41 and 42, never
+		/// 16 to 19. The page stays as it was once the menu closes, so a page shows only while <see cref="MenuActive"/> is 1.
+		/// </summary>
+		public const int MenuPage = 0x7A68A5;
+
+		/// <summary>The save menu's "save successful" page, shown once the save is written, until the menu closes.</summary>
+		public const int MenuPageSaveDone = 19;
+
 		/// <summary>The wanted level, an int: the number of stars. The ASL's address (its wantedLevel, read by Against All Odds); seen on the running game 2026-12-19, rising as stars appeared after Drive-By.</summary>
 		public const int WantedLevel = 0x7AA420;
 
@@ -166,6 +183,13 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public const int PickupCount = 620;
 		/// <summary>Where a pickup's position is in its record: three shorts, each the coordinate times 8.</summary>
 		public const int PickupPosition = 0x10;
+		/// <summary>Where a pickup's model is in its record, a short.</summary>
+		public const int PickupModel = 0x18;
+		/// <summary>
+		/// A save icon's model. Seen with a probe 2026-12-20: each of three save icons collected at CJ's house went into the
+		/// collected list with this model, a fifth of a second before the save menu opened.
+		/// </summary>
+		public const int SavePickupModel = 1277;
 
 		/// <summary>Module offset of SCM global variable $n.</summary>
 		public static int ScmGlobal(int n) => ScmGlobalBase + n * 4;

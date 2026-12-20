@@ -23,7 +23,7 @@ Detail for the LIV row of [TODO.md](TODO.md): things built and checked headless,
 
 ### Taking phone calls
 
-7. **Phone calls.** With Other > Phone calls checked, take Sweet's call after Big Smoke: it splits once, as the call ends (also when it is skipped). Officer Hernandez's call after Tagging up Turf split once as it ended, reproduced 2026-12-19 at 12:47 and 13:27; in the second run Sweet's call never came, because each mission was started straight after the one before until Cleaning the Hood was passed, after which it no longer comes. Sweet's gym call after Drive-Thru splits as the call ends, before the short scene showing the gym. Load a save in which a call was already taken, from one in which it wasn't: nothing splits, and the log has `unmet condition: a call flag was set without a call`. Checked headless 2026-12-19.
+7. **Phone calls.** With Other > Phone calls checked, take Sweet's call after Big Smoke: it splits once, as the call ends (also when it is skipped). Officer Hernandez's call after Tagging up Turf split once as it ended, reproduced 2026-12-19 at 12:47 and 13:27; in the second run Sweet's call never came, because each mission was started straight after the one before until Cleaning the Hood was passed, after which it no longer comes. Check that "Gym cutscene end" splits as the scene of the gym fades back to CJ. Reproduced 2026-12-19: Sweet's gym call split as it ended, and "Gym cutscene end" 12.3 s later. Load a save in which a call was already taken, from one in which it wasn't: nothing splits, and the log has `unmet condition: a call flag was set without a call`. Checked headless 2026-12-19.
 
 ### Collecting
 

@@ -180,6 +180,14 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		const string HeistReminderFlag = "flag_mob_vegas[12]";
 		const string KeycardCallFlag = "flag_mob_vegas[6]";
 
+		// Not in the ASL: the end of the gym scene that follows Sweet's gym call. The game sets the call's flag as the call
+		// ends, fades to the gym for about 11 s, fades back to CJ, gives control back and only then sets
+		// flag_player_answered_phone to 0, as the fade-in starts (read 2026-12-19 in the leak and the shipped MOB_LA1)
+		const string GymCallId = "mob_la1_sweetGymCallEnded";
+		const string GymSceneId = "mob_la1_sweetGymCutsceneEnded";
+		// Set as the gym call is taken, cleared once its scene has ended
+		bool gymScenePending;
+
 		public void AddSettings(SettingsTree tree)
 		{
 			tree.Add(PhoneCallsId, "Phone calls", false,
@@ -187,12 +195,18 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			foreach ((string id, string label) in Groups)
 				tree.Add(PhoneCallsId + "_" + id, label, false, null, PhoneCallsId);
 			foreach (Call call in Calls)
+			{
 				tree.Add(call.Id, call.Label, false, call.Tooltip, call.Group);
+				if (call.Id == GymCallId)
+					tree.Add(GymSceneId, "Gym cutscene end", false,
+						"After Sweet's gym call, as the short scene showing the gym ends and the game fades back to CJ, with control back.", call.Group);
+			}
 		}
 
 		public void AddChecks(SplitEngine engine)
 		{
 			WatcherSet w = engine.Watchers;
+			engine.OnReset(() => gymScenePending = false);
 			// 1 while a call is answered and playing, 0 or 2 otherwise; set to 0 as the call ends
 			w.AddScmGlobal(AnsweredName, 1414);
 			// Every call's flag in one read, where the ASL watches each on its own
@@ -207,6 +221,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				// Both read every tick, so Old is always the previous tick's value
 				IntWatcher answered = w.Get(AnsweredName);
 				BlockWatcher flags = w.GetBlock(FlagsName);
+				// The gym scene's end: the call's answered flag cleared after the gym call was taken
+				if (gymScenePending && answered.Changed && answered.Current != 1)
+				{
+					gymScenePending = false;
+					engine.TrySplit(GymSceneId);
+				}
 				if (!flags.Changed)
 					return null;
 
@@ -235,6 +255,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					if (heistReminder && call.Flag == KeycardCallFlag)
 						continue;
 					engine.TrySplit(call.Id);
+					if (call.Id == GymCallId)
+						gymScenePending = true;
 				}
 				return null;
 			});

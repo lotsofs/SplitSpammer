@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## CVP — Cesar Vialpando
-
-The ASL's region "Cesar Vialpando": thread `sweet6`, Sweet counter 6 to 7, settings `cv` (on) with marker, start, events (intro end; at the mod shop: arriving, the cutscene starting and ending, entering, leaving; the car meet: arriving, the wager screen, the wager placed, the dance starting and ending; the final cinematic) and the pass. All come from the sub-stage changing, picked by the stage (a stage.sub-stage table in the ASL's comment).
-
-Watchers: `$452`, candidates `34@` `m_stage`, `35@` `m_goals`. Both are shared with several missions (porting.md lists them).
-
-**Evidence:** read 2026-11-15, region "Cesar Vialpando".
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
 ## DOB — Doberman
 
 The ASL's region "Doberman": thread `crash4`, Sweet counter 7 to 8, settings `d` (on, with a tooltip pointing at the Glen Park territory split) with marker, start, "intro cutscenes over", "Glen Park cutscene over" and the pass.

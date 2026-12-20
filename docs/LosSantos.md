@@ -2,7 +2,7 @@
 
 Detail for the Los Santos rows of [TODO.md](TODO.md): the live ASL's Los Santos missions after In the Beginning, one item each, in the ASL's order.
 
-Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Smoke`, `LS_Ogloc`, `LS_Crash`, `LS_Ryder`, `LS_Cesar`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet` is there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
+Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Ogloc`, `LS_Crash`, `LS_Ryder`, `LS_Cesar`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet` and `LS_Smoke` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
@@ -57,20 +57,6 @@ Watchers: `$452`, `53@` `sw7_missionprogress`, `55@` `sw7_nextprompt`, `261@` `s
 **Evidence:** read 2026-11-15, region "Los Sepulcros". The ASL repo never recorded it working (VER 1).
 
 **Plan:** as porting.md; delete nothing in the ASL (it stays as reference).
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
-## RDG — Running Dog
-
-The ASL's region "Running Dog": thread `smoke2`, Smoke counter 1 to 2, settings `rd` (on) with marker, start, entering Big Smoke's car, the mid-mission cinematic starting and ending, and the pass; each a flag becoming 1.
-
-Watchers: `$454`, candidates `162@` `s2_player_entered_first_car`, `166@` `s2_player_and_smoke_arrived`, `181@` `s2_cutscene_skipped`.
-
-**Evidence:** read 2026-11-15, region "Running Dog".
-
-**Plan:** as porting.md.
 
 **Verify:** the comparison passes; in LiveSplit, each event.
 

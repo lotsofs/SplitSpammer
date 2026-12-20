@@ -6,20 +6,6 @@ Dependencies: TST's harness for all of them. The live ones are ported as [portin
 
 Everything here is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names as porting.md describes.
 
-## CUR — Courier
-
-The ASL's region "Courier": settings `courier` (on) with one node per city (1 Los Santos, 2 San Fierro, 3 Las Venturas; on), each with its start (off), a Levels node (off) holding four levels, each with its deliveries (level n has n + 2) and its pass, and the city's pass (on). Thread `bcour` is registered without a split. The check needs `bcour` as the last started mission; reads the three passed flags (each through `TrySplit`); returns while the courier trigger is 0; reads the city local (a change to a city splits its start), the level local of that city, and the deliveries local, building the ids from city, level and delivery.
-
-Watchers: `$1992` (`courierLA_passed_once`), `$1994` (`courierSF_passed_once`), `$1993` (`courierLV_passed_once`), `$189` (`flag_courier_trigger`), candidates `757@` `bcou_packagesthistrip`, `760@` `bcou_SFrunscompleted`, `761@` `bcou_LArunscompleted`, `762@` `bcou_LVrunscompleted`, `872@` `maxpackages` (the ASL reads `872@` as the city; confirm). The level locals agree with the ASL's city mapping.
-
-**Evidence:** read 2026-11-15, region "Courier". A city of 0 builds ids with no setting (porting.md, step 3). The dead region of the same name in `split` is an older version.
-
-**Plan:** as porting.md. Its `courier` node goes under `SideMissions`, before `VehicleSubmissions` (the module before Firefighter in `Modules.All`).
-
-**Verify:** the comparison passes; in LiveSplit, one city's start, deliveries, a level and the pass.
-
-**Docs when done:** as porting.md, step 7; the changelog gets a side-missions entry.
-
 ## TRK — Trucking
 
 The ASL's region "Trucking": settings `trucking` (on) with eight missions (on), each with marker, start, leaving the compound, the pass (on) and leaving the truck after passing. Thread `truck` is registered without a split. The check reads the odd-job text and the trucking counter first; the mission number is the counter's Old plus 1; the text changing to "Trucking" splits that number's marker, whatever the last started mission. Then it needs `truck`: the counter rising splits the pass; the stage local (1 start; 3 leaving the truck, for the previous number); the depot flag (1 leaving the compound).

@@ -77,10 +77,10 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 491 | `bl_truth_chain` | `flag_truth_mission_counter` | BHV, AYG, WRP |
 | 7011 | `truth2_plantsRemaining` | `t2_total_weed_burnt` | AYG |
 | 626 | `rtls_mansion_chain` | `flag_mansion_mission_counter` | GTR, AHH, VBD, HMC, CTB |
-| 189 | `courier_active` | `flag_courier_trigger` | CUR |
-| 1992 | `courier1_pass` | `courierLA_passed_once` | CUR |
-| 1993 | `courier3_pass` | `courierLV_passed_once` | CUR |
-| 1994 | `courier2_pass` | `courierSF_passed_once` | CUR |
+| 189 | `courier_active` | `flag_courier_trigger` | CUR (ported) |
+| 1992 | `courier1_pass` | `courierLA_passed_once` | CUR (ported) |
+| 1993 | `courier3_pass` | `courierLV_passed_once` | CUR (ported) |
+| 1994 | `courier2_pass` | `courierSF_passed_once` | CUR (ported) |
 | 8159 | `trucking_totalPassed` | `g_nTruckMissionsPassed` | TRK |
 | 1489 | `firefighter_passed` | `done_firetruck_progress` | FFT (ported) |
 | 8213 | `firefighter_currentLevel` | `db_firetruck_level` | FFT (ported) |

@@ -98,6 +98,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public string LastSplitId { get; private set; }
 
 		readonly RunningScripts scripts = new RunningScripts();
+		readonly CollectedPickups pickups = new CollectedPickups();
+		bool usePickups;
+		// Whether the list was read in the previous tick: the first read after a gap only takes it in
+		bool pickupsReadLastTick;
 
 		/// <summary>
 		/// The registered thread that was last seen starting, as the ASL's vars.lastStartedMission: "" until one starts and
@@ -117,10 +121,25 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public bool HasStarted(string thread) => scripts.HasStarted(thread);
 
 		/// <summary>
+		/// The pickups collected in this tick, read only once a module asked for them with <see cref="UseCollectedPickups"/>.
+		/// Nothing counts while a save load was seen just before (<see cref="SaveLoadedRecently"/>).
+		/// </summary>
+		public CollectedPickups CollectedPickups => pickups;
+
+		/// <summary>For a module that reads <see cref="CollectedPickups"/>: the engine reads the list every tick, before the checks.</summary>
+		public void UseCollectedPickups()
+		{
+			usePickups = true;
+		}
+
+		/// <summary>
 		/// Whether a save load was seen less than <see cref="SaveLoadHoldMs"/> ago: the game loading, or playing time stepping
 		/// more than 1 s back or 2 s forward between two ticks with no replay playing. TrySplit and TrySkip let nothing through then.
 		/// </summary>
 		public bool SaveLoadedRecently => lastSaveLoadMs.HasValue && nowMs() - lastSaveLoadMs.Value < SaveLoadHoldMs;
+
+		/// <summary>The engine's clock in milliseconds, for a check that waits.</summary>
+		public long NowMs => nowMs();
 
 		/// <summary>
 		/// The marker text of the mission whose marker was entered in this tick, or null: from the text itself, or, when the
@@ -336,6 +355,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		{
 			Watchers.NewTick();
 			tickNumber++;
+			if (!pickupsReadLastTick)
+				pickups.Forget();
+			pickupsReadLastTick = false;
 			if (reader.Status != GameStatus.Found)
 			{
 				// What is read next comes from another game, or from one that went on without us
@@ -421,6 +443,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				// After the thread step, before the checks: a passed mission writes its counter before it ends, so when the
 				// list shows it gone, the checks below already see the counter
 				scriptsRead = scripts.Update(reader);
+				if (usePickups)
+					pickupsReadLastTick = pickups.Update(reader, !SaveLoadedRecently);
 				MarkerStep();
 			}
 			catch (Exception ex)

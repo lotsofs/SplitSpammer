@@ -144,6 +144,29 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int TagAlpha = 4;
 
+		/// <summary>
+		/// The pickups just collected (CPickups::aPickUpsCollected): 20 handles in a ring, which the script's "picked up" test
+		/// searches and clears an entry of. Seen on the running game with a probe, 2026-12-20: a collection writes its handle
+		/// at <see cref="CollectedPickupIndex"/> and moves the index on, wrapping at 20. A safehouse's pickup was written as
+		/// ACTION was pressed in it, in the poll its price was taken, and cleared 16 ms later as the property script saw it;
+		/// a save pickup was cleared within 31 to 62 ms; an SMG lying in the street stayed in the list. Two save loads each
+		/// cleared the list and wrote the save's list and index back, while the loading byte was set and playing time jumped.
+		/// </summary>
+		public const int CollectedPickups = 0x578628;
+		public const int CollectedPickupCount = 20;
+		/// <summary>The slot the next collection is written at, a short just before the list (seen 2026-12-20: 18, 19, 0, 1).</summary>
+		public const int CollectedPickupIndex = 0x578624;
+		/// <summary>
+		/// The pickup records (CPickups::aPickUps), 620 of 0x20 bytes. A handle is the slot in its low 16 bits and the record's
+		/// reference count in its high 16. Seen 2026-12-20: the record of each property's pickup in reach lay within 0.1 m of
+		/// the script's coordinates.
+		/// </summary>
+		public const int Pickups = 0x5788C0;
+		public const int PickupRecordSize = 0x20;
+		public const int PickupCount = 620;
+		/// <summary>Where a pickup's position is in its record: three shorts, each the coordinate times 8.</summary>
+		public const int PickupPosition = 0x10;
+
 		/// <summary>Module offset of SCM global variable $n.</summary>
 		public static int ScmGlobal(int n) => ScmGlobalBase + n * 4;
 

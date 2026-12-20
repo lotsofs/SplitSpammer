@@ -90,7 +90,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 2300–2326 | `race0`–`race26` | `got_race_made_progress[0]`–`[26]` | RAC, SRC |
 | 1799 | `mtbiker_nextRace` | `mtbikerace_selection` | CHL |
 | 1801 | `mtbiker_complete` | `flag_mtbike_passed_1stime` | CHL |
-| 729–759 | `Property1`–`Property31` | `already_bought_house[1]`–`[31]` | PRP |
+| 729–759 | `Property1`–`Property31` | `already_bought_house[1]`–`[31]` | Not used: the properties (PRP, ported) split on the game's collected-pickups list and as `BUYPRO1` starts and ends instead, since the flag for Zero's RC shop is never set and a loaded save raises the others |
 | 134 | — | `mc_strap` (`$ACTOR_OG_LOC` in the decompile) | OGL (ported, not from the ASL): OG Loc's ped handle, for `ogLocInVehicle` |
 | 1519 | `TagAll` | `flag_returned_tags` | TAG (ported) |
 | 1516 | `OysterAll` | `returned_oysters_flag` | PKP (oysters ported) |

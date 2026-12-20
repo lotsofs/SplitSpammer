@@ -2,7 +2,7 @@
 
 Detail for the Desert rows of [TODO.md](TODO.md): one item per mission, in the order of the ASL's dead mission lists.
 
-**What these items share** is as for San Fierro ([SanFierro.md](SanFierro.md), the note at the top): built from the ASL's dead mission lists and the SCM dumps, with tests in place of the ASL comparison. The ASL's group nodes are `Des` "Desert", with `Des_Toreno` "Toreno" and `Des_WangCars` "Wang Cars". The Toreno counter `$593` (`flag_desert_mission_counter`) goes on into the Las Venturas air strip missions (NOE onwards, [LasVenturas.md](LasVenturas.md)). Buying the Wang Cars showroom and the Verdant Meadows airstrip are splits in the old script; they are item WVP in [SideMissions.md](SideMissions.md).
+**What these items share** is as for San Fierro ([SanFierro.md](SanFierro.md), the note at the top): built from the ASL's dead mission lists and the SCM dumps, with tests in place of the ASL comparison. The ASL's group nodes are `Des` "Desert", with `Des_Toreno` "Toreno" and `Des_WangCars` "Wang Cars". The Toreno counter `$593` (`flag_desert_mission_counter`) goes on into the Las Venturas air strip missions (NOE onwards, [LasVenturas.md](LasVenturas.md)). Buying the Wang Cars showroom and the Verdant Meadows airstrip split under Side missions > Properties > Assets (`UI/Components/Other/Properties.cs`).
 
 Dependencies: TST for the tests. The same checks of each index against the SCM apply.
 
@@ -46,7 +46,7 @@ Thread `des3`; Toreno counter `$593`, index 3; under `Des_Toreno`. The old scrip
 
 ## VMD — Verdant Meadows
 
-Thread `desert4`; Toreno counter `$593`, index 4; under `Des_Toreno`. Buying the airstrip itself is WVP.
+Thread `desert4`; Toreno counter `$593`, index 4; under `Des_Toreno`. Buying the airstrip itself splits under Properties.
 
 **Evidence:** read 2026-11-15.
 

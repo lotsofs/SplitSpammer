@@ -48,32 +48,6 @@ Watchers: `$1801` (`flag_mtbike_passed_1stime`), `$1799` (`mtbikerace_selection`
 
 **Docs when done:** as porting.md, step 7.
 
-## PRP — Properties
-
-The ASL's region "Properties": settings `Properties` (on) with Assets, Los Santos, Badlands, San Fierro, Desert and Las Venturas nodes (on) and the safehouses, hotel suites and Zero's RC shop (on, listed alphabetically). The property-bought array has a flag per property; Wang Cars (index 0) and Verdant Meadows (index 2) are never set (the ASL's comment), so they are not here (WVP). The check reads every property every tick, whatever the settings, and returns the first that became 1.
-
-Watchers: `$729` and `$731` to `$759` (`already_bought_house[1]` and `[3]` to `[31]`).
-
-**Evidence:** read 2026-11-15, region "Properties". The ASL repo's item BLK notes the 30 reads a tick with Properties off.
-
-**Plan:** as porting.md; keep the reads exact for the comparison. The watchers are read by no other check, so returning early while the Properties node is off changes nothing else; do that afterwards if it is worth it.
-
-**Verify:** the comparison passes; in LiveSplit, buying one safehouse.
-
-**Docs when done:** as porting.md, step 7.
-
-## WVP — Wang Cars and Verdant Meadows purchases
-
-Not in the live ASL. The old script had "Wang Cars (Showroom Bought)" and "Verdant Meadows (Airstrip Bought)" under Properties, splitting when the threads `steal` and `psch` start (dead `vars.startMissions`), because the property-bought array is not set for them. The ASL repo's porting notes put them under Assets.
-
-**Evidence:** read 2026-11-15 (dead "mission lists" and "Side Missions" settings).
-
-**Plan:** two settings under `PropertiesA` (Assets), split by registering the two threads (`engine.RegisterThread`). Check in the SCM that each thread starts only on buying.
-
-**Verify:** tests with a fake reader; in LiveSplit, buying each.
-
-**Docs when done:** as porting.md, step 7.
-
 ## QRY — Quarry
 
 Not in the live ASL beyond the `Quarry` node (on). The old script had one split per quarry mission passed from `$8171` (`g_nQuarryMissionsPassed`, 1 to 7) and "Quarry Asset Completed" (off) from `$1493` (`done_quarry_progress`); all quarry missions run on thread `quarry`. The dead warp list has a death warp from Dam and Blast to Quarry (WRP).

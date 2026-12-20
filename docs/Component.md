@@ -34,9 +34,9 @@ The `intro_groveStreetLinePlayed` split (label "\"Grove Street - Home\" line pla
 
 The ASL has the settings "Start timer when loading save" and "Reset timer when loading save", but in the live script they do nothing (its items SVL and LDG: the `loading` watcher was never registered), so they are not ported. The recent-update ASL (`reference\GTASA_orig_recentupdate.asl`) made the start one work: it watches the byte at `+0x7A67A5` (the ASL's `loadingAddr`, true only while a save is being loaded, not during in-game loading screens) and starts when it goes from true to false.
 
-**Evidence:** read 2026-11-14 in both scripts' `start` blocks and the ASL repo's `Defects.md`. The byte's behaviour is not reproduced here.
+**Evidence:** read 2026-11-14 in both scripts' `start` blocks and the ASL repo's `Defects.md`. A probe of the running game, 2026-12-20, saw the byte (`GameAddresses.GameLoading`, which the new-game check now reads) set for one or two frames of every save load, from the pause menu and from the main menu, but also of every new game, from either menu. So its edge alone can't tell a save load from a new game.
 
-**Plan:** add `timer_startOnSaveLoad` and `timer_resetOnSaveLoad` (off) to the Timer group, a 1-byte watcher on `+0x7A67A5`, and start and reset checks on its true-to-false edge. Log the byte on the running game first, to confirm when it is set: a save load, a new game, in-game loading screens.
+**Plan:** add `timer_startOnSaveLoad` and `timer_resetOnSaveLoad` (off) to the Timer group, a 1-byte watcher on `+0x7A67A5`, and start and reset checks on its true-to-false edge when no new game starts in the same tick (`$24` is 1 once the save's values are in, 0 in a new game). In-game loading screens were not probed; check they leave the byte alone.
 
 **Verify:** by hand: loading a save starts (and resets) the timer with the options on and does nothing with them off; a new game and in-game loading screens do not trigger them.
 

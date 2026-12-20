@@ -104,6 +104,13 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int RoadVehiclesDestroyed = 0x779008;
 
+		/// <summary>
+		/// A byte set while a game loads: for a frame or two of every save load (from the pause menu or the main menu) and of
+		/// a new game. Seen on the running game with a probe, 2026-12-20: set in the frame a save load zeroes playing time,
+		/// cleared once the save's values are in. The recent-update ASL's loadingAddr.
+		/// </summary>
+		public const int GameLoading = 0x7A67A5;
+
 		/// <summary>The wanted level, an int: the number of stars. The ASL's address (its wantedLevel, read by Against All Odds); seen on the running game 2026-12-19, rising as stars appeared after Drive-By.</summary>
 		public const int WantedLevel = 0x7AA420;
 

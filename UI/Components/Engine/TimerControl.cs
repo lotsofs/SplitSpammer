@@ -26,24 +26,34 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// Shared with the engine's guards
 			w.Add("playingTime", 0x77CB84);
 			w.AddScmGlobal("game_starts_from_scratch", 24);
+			w.Add("gameLoading", GameAddresses.GameLoading, 1);
 			engine.AddStartCheck(() => engine.Settings.IsEnabled("timer_start") && NewGameStarted(w));
 			engine.AddResetCheck(() => engine.Settings.IsEnabled("timer_reset") && NewGameStarted(w));
 		}
 
 		/// <summary>
-		/// Playing time is zeroed when New Game is confirmed and counts up once loading has ended (seen on the running game,
-		/// 2026-11-14: the previous value, then 0, then 45 in consecutive 47 ms samples). The 0 can fall between two ticks,
-		/// so a drop counts as well as leaving 0. A loaded save brings its own, larger playing time with the intro passed,
-		/// so it never matches; a restart from the pause menu looks like a new game. Changed is false on a watcher's first
-		/// read, which keeps attaching to a game already in its first minute from starting the timer.
+		/// A new game: playing time starts counting from a fresh start, with the intro not passed and no save loading. Seen
+		/// on the running game with a probe, 2026-12-20. From the pause menu it goes from the old game's value to 0, then 11,
+		/// 20 and on. From the main menu it goes 301, 0, then 300 for about a second, then 609 and on. The main menu itself
+		/// and Load Game there also go 0 then 300. A save load, from either menu, shows 0 for a frame (often with `$24` 0
+		/// too and <see cref="GameAddresses.GameLoading"/> set) before the save's values land. So 0 and the menu's 300 to 302
+		/// never count; a rise from them, or a drop to a small value, does. Changed is false on a watcher's first read, which
+		/// keeps attaching to a game already in its first minute from starting the timer.
 		/// </summary>
 		static bool NewGameStarted(WatcherSet w)
 		{
 			IntWatcher playingTime = w.Get("playingTime");
 			IntWatcher introPassed = w.Get("game_starts_from_scratch");
-			if (introPassed.Current != 0 || playingTime.Current >= MaxPlayingTime || !playingTime.Changed)
+			IntWatcher loading = w.Get("gameLoading");
+			if (introPassed.Current != 0 || loading.Current != 0 || !playingTime.Changed)
 				return false;
-			return (playingTime.Old == 0 && playingTime.Current > 0) || playingTime.Current < playingTime.Old;
+			int now = playingTime.Current, old = playingTime.Old;
+			if (now <= 0 || now >= MaxPlayingTime || IsMenuValue(now))
+				return false;
+			return old == 0 || IsMenuValue(old) || now < old;
 		}
+
+		// Playing time while a menu shows: 300 in the main menu, 301 or 302 while a game loads from it
+		static bool IsMenuValue(int playingTime) => playingTime >= 300 && playingTime <= 302;
 	}
 }

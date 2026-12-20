@@ -2,9 +2,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 {
 	/// <summary>
 	/// The 100 gang tags: all sprayed (the rewards given), each total, and each tag by its number on the ehgames.com map. The
-	/// ASL's regions "Collectibles info &amp; settings" and "Tags", with three changes: a total splits the id of that total
+	/// ASL's regions "Collectibles info &amp; settings" and "Tags", with four changes: a total splits the id of that total
 	/// (the ASL's first tag splits "2 Tags"); a tag splits its own map number, where the ASL reads its map table the wrong
-	/// way round; and a save loaded with more tags splits nothing, where the ASL splits the new total and then each of the
+	/// way round; a tag splits before its total, where the ASL splits the total first; and a save loaded with more tags splits nothing, where the ASL splits the new total and then each of the
 	/// save's tags, one per tick. The addresses come from the ASL, and were seen on the running game 2026-12-19 (a save with Tagging up Turf's first three tags sprayed).
 	/// </summary>
 	public class Tags : IModule
@@ -122,30 +122,34 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				if (total.Old >= GameAddresses.TagCount)
 					return null;
 
-				if (total.Changed && total.Current > total.Old)
-					engine.TrySplit(TotalId(total.Current));
-
-				if (!engine.Settings.IsEnabled(TagSpecificId))
-					return null;
-				BlockWatcher records = w.GetBlock("tagRecords");
-				if (!records.Changed)
-					return null;
-				// The ASL splits the first tag it finds and the next on the next tick, so a loaded save split each of its tags
-				int sprayedSlot = -1;
-				int count = 0;
-				for (int slot = 0; slot < GameAddresses.TagCount; slot++)
+				// Not the ASL, which splits the total first: the tag, then its total, which rises in the same tick
+				// (seen 2026-12-19), as a splits file lists them
+				if (engine.Settings.IsEnabled(TagSpecificId))
 				{
-					int paint = slot * GameAddresses.TagRecordSize + GameAddresses.TagAlpha;
-					if (records.Old(paint) < Sprayed && records.Current(paint) >= Sprayed)
+					BlockWatcher records = w.GetBlock("tagRecords");
+					if (records.Changed)
 					{
-						sprayedSlot = slot;
-						count++;
+						// The ASL splits the first tag it finds and the next on the next tick, so a loaded save split each of its tags
+						int sprayedSlot = -1;
+						int count = 0;
+						for (int slot = 0; slot < GameAddresses.TagCount; slot++)
+						{
+							int paint = slot * GameAddresses.TagRecordSize + GameAddresses.TagAlpha;
+							if (records.Old(paint) < Sprayed && records.Current(paint) >= Sprayed)
+							{
+								sprayedSlot = slot;
+								count++;
+							}
+						}
+						if (count == 1)
+							engine.TrySplit(TagId(MapNumberBySlot[sprayedSlot]));
+						else if (count > 1)
+							TraceLog.Write($"unmet condition: {count} tags sprayed in one tick, as when a save loads");
 					}
 				}
-				if (count == 1)
-					engine.TrySplit(TagId(MapNumberBySlot[sprayedSlot]));
-				else if (count > 1)
-					TraceLog.Write($"unmet condition: {count} tags sprayed in one tick, as when a save loads");
+
+				if (total.Changed && total.Current > total.Old)
+					engine.TrySplit(TotalId(total.Current));
 				return null;
 			});
 		}

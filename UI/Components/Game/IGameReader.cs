@@ -113,6 +113,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int TagsSprayed = 0x69AD74;
 		/// <summary>
+		/// The number of oysters collected, a byte, the stat OYSTERS_COLLECTED. From the ASL; seen on the running game 2026-12-19, rising by 1 for each oyster.
+		/// </summary>
+		public const int OystersCollected = 0x7791EC;
+		/// <summary>
 		/// The 100 tag records, in the game's order, which isn't the ehgames.com map's (CTagManager::ms_tagDesc). From the ASL;
 		/// seen on the running game 2026-12-19: the int before the total holds 100, the count of tags.
 		/// </summary>

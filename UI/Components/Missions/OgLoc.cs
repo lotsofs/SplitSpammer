@@ -4,7 +4,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	/// OG Loc (twar7), the first mission of the Big Smoke chain: picking up OG Loc at the police station, Freddy's house, the
 	/// bike chase, and the drive to Burger Shot. The ASL's region "OG Loc", plus the start of the scene after killing Freddy,
 	/// which the ASL lacks. The locals' meanings were read 2026-12-19 in the leak's SMOKE1 block, and the shipped script's
-	/// TWAR7 writes the same values in the same order; not yet seen on the running game. The leak counts them two places
+	/// TWAR7 writes the same values in the same order; seen splitting on the running game 2026-12-19. The leak counts them two places
 	/// later (69@ and 70@): it declares tw7_driver_temp and tw7_reenter_state, which a later fix ("3MASTER", keeping OG Loc
 	/// on the bike) added and the shipped game lacks.
 	/// </summary>
@@ -182,18 +182,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				// Not the ASL, after its tests: CJ and OG Loc both in a vehicle on the drive to Burger Shot (stage 16 holds no
 				// test of the ASL's after its first tick), the game's own test for going on with OG Loc's conversation then
 				// (both IS_CHAR_IN_ANY_CAR; it doesn't ask for the same vehicle). A state, held back until it holds, then done.
-				// Read only with its setting on, and every change logged until the ped reads have been seen on the running game.
-				if (stage.Current == 16 && engine.Settings.IsEnabled(twar7_vehicleEnteredWithOgLoc) && !engine.IsDone(twar7_vehicleEnteredWithOgLoc))
-				{
-					PedInVehicleWatcher cj = w.GetPedInVehicle("playerInVehicle");
-					PedInVehicleWatcher ogLoc = w.GetPedInVehicle("ogLocInVehicle");
-					if (cj.Changed)
-						TraceLog.Write($"playerInVehicle: {cj.Current} <- {cj.Old}");
-					if (ogLoc.Changed)
-						TraceLog.Write($"ogLocInVehicle: {ogLoc.Current} <- {ogLoc.Old}");
-					if (cj.Current == 1 && ogLoc.Current == 1)
-						return twar7_vehicleEnteredWithOgLoc;
-				}
+				// Read only with its setting on.
+				if (stage.Current == 16 && engine.Settings.IsEnabled(twar7_vehicleEnteredWithOgLoc) && !engine.IsDone(twar7_vehicleEnteredWithOgLoc)
+					&& w.GetPedInVehicle("playerInVehicle").Current == 1 && w.GetPedInVehicle("ogLocInVehicle").Current == 1)
+					return twar7_vehicleEnteredWithOgLoc;
 
 				return null;
 			});

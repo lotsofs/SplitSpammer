@@ -8,19 +8,19 @@ The per-slot ones (PKP, USJ, GTR) read hundreds of watchers a tick in the ASL wh
 
 Everything here is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section.
 
-## PKP — Horseshoes, snapshots and oysters
+## PKP — Horseshoes and snapshots
 
-The ASL's region "Snapshots, Horseshoes, & Oysters", with its settings in "Collectibles info & settings": `Horseshoes`, `Snapshots` and `Oysters` (off), each with "All … (Rewards Given)", "Total Collected" (50 counts) and "Specific …" (50 each, ids numbered 0 to 149 over the three kinds). The check returns while `Collectibles` is off; reads the three rewards flags (only the first that changed splits, an else-if chain), the three totals (the same), returns once all 150 are collected, returns unless a Specific node is on, then walks the 150 pickups: each record is 0x20 bytes, with an id word at +0xC compared with the ASL's identifier table and a status byte (+0x19 for horseshoes and oysters, 0 or 8 to 1 or 9 when collected; +0x18 for snapshots, 20 to 0). The pickups move in memory (after loading a save, mostly): when more ids are wrong than pickups collected, it signature-scans the module for any pickup's pattern, computes the block's new start, and moves all 300 watchers there, which `update` applies the next tick.
+The ASL's region "Snapshots, Horseshoes, & Oysters", with its settings in "Collectibles info & settings": `Horseshoes` and `Snapshots` (off), each with "All … (Rewards Given)", "Total Collected" (50 counts) and "Specific …" (50 each). The oysters are done (Oysters.cs). The check returns while `Collectibles` is off, reads the rewards flags and the totals (only the first that changed splits, an else-if chain), returns once all 150 are collected, returns unless a Specific node is on, then walks the 150 pickups: each record is 0x20 bytes, with an id word at +0xC compared with the ASL's identifier table and a status byte (+0x19 for horseshoes and oysters, 0 or 8 to 1 or 9 when collected; +0x18 for snapshots, 20 to 0). The pickups move in memory (after loading a save, mostly): when more ids are wrong than pickups collected, it signature-scans the module for any pickup's pattern and moves all its watchers there.
 
-Watchers: `$1517` (`flag_returned_shoehorses`), `$1518` (`flag_returned_snapshots`), `$1516` (`returned_oysters_flag`), the totals at `+0x7791E4`, `+0x7791BC`, `+0x7791EC` (1 byte), and the 150 records starting at `+0x578EE4` until moved.
+Watchers: `$1517` (`flag_returned_shoehorses`), `$1518` (`flag_returned_snapshots`), the totals at `+0x7791E4` and `+0x7791BC`, and the records starting at `+0x578EE4` until moved.
 
-**Evidence:** read 2026-11-15. The totals are off by one: a total's setting for i is labelled "i + 1", but the check splits the id of the new total, so the first pickup splits "2 …" and the last names no setting. Reads depend on settings (`Collectibles`, the Specific nodes).
+**Evidence:** read 2026-11-15. The totals are off by one: a total's setting for i is labelled "i + 1", but the check splits the id of the new total, so the first pickup splits "2 …" and the last names no setting. The oysters (2026-12-19) avoided the records: when the total rises by 1, the oyster nearest to CJ is the one collected, from the script's coordinates (the closest two oysters are 150 m apart).
 
-**Plan:** as porting.md, with two engine pieces first: a signature scan of the game's module in `IGameReader` (the ASL uses LiveSplit's `SignatureScanner` with `??` wildcards) and a way to move a watcher to a new address that behaves like the ASL's replacement watchers (a new watcher: its first read counts as unchanged). Port the identifier tables as data. Fix the off-by-one as the tags do: id n for n collected. Guard against a loaded save as the tags do: a total rising by more than 1, or more than one pickup collected in a tick, splits nothing and logs an unmet condition.
+**Plan:** as Oysters.cs: the horseshoes (`0959: create_horseshoe_at`) and snapshots (`0958: create_photo_at`) coordinates from the shipped script, compared with the leak; check that the closest pair of each kind is far enough apart for "nearest to CJ" (a snapshot is photographed from a distance, so it may need the camera's target instead, or the ASL's records). Fix the off-by-one: id n for n collected. Guard against a loaded save: a total rising by more than 1 splits nothing.
 
-**Verify:** the comparison passes apart from the totals, including a relocation; in LiveSplit, a pickup of each kind, then loading a save and collecting another.
+**Verify:** headless with a fake game; in LiveSplit, a pickup of each kind, its number against the ehgames.com map, then loading a save and collecting another.
 
-**Docs when done:** as porting.md, step 7; docs/architecture.md (the scan, game memory).
+**Docs when done:** as porting.md, step 7; docs/architecture.md (game memory).
 
 ## USJ — Unique stunt jumps
 

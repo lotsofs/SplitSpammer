@@ -93,7 +93,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 729–759 | `Property1`–`Property31` | `already_bought_house[1]`–`[31]` | PRP |
 | 134 | — | `mc_strap` (`$ACTOR_OG_LOC` in the decompile) | OGL (ported, not from the ASL): OG Loc's ped handle, for `ogLocInVehicle` |
 | 1519 | `TagAll` | `flag_returned_tags` | TAG (ported) |
-| 1516 | `OysterAll` | `returned_oysters_flag` | PKP |
+| 1516 | `OysterAll` | `returned_oysters_flag` | PKP (oysters ported) |
 | 1517 | `HorseshoeAll` | `flag_returned_shoehorses` | PKP |
 | 1518 | `SnapshotAll` | `flag_returned_snapshots` | PKP |
 | 1342–1351 | `PhoneCall6`, `12`, `7`, …, `9` | `flag_mob_la1[0]`–`[9]` | Phone calls (ported, `UI\Components\Other\PhoneCalls.cs`, read as one block from 1342 to 1404 with the arrays below): each 1 once its call was answered and played |

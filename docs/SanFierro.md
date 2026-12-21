@@ -58,11 +58,11 @@ Thread `syn1`; Syndicate counter `$545` (`flag_synd_mission_counter`), index 1; 
 
 ## JZY — Jizzy
 
-Thread `syn2`, for two parts on the Syndicate counter: "Jizzy (Cutscene)" at index 2 and "Jizzy" at index 3, as House Party has two parts on one thread (HPY in [LosSantos.md](LosSantos.md)); under `SF_Main`. The dead warp list has death warps from the cutscene part to the mission and from the mission to Mountain Cloud Boys (WRP).
+Thread `syn2`, for two parts on the Syndicate counter: "Jizzy (Cutscene)" at index 2 and "Jizzy" at index 3, as House Party has two parts on one thread (`UI\Components\Missions\HouseParty.cs`, whose two markers both show the mission's name, so the counter picks the marker split as well as the start and pass; check whether Jizzy's do too); under `SF_Main`. The dead warp list has death warps from the cutscene part to the mission and from the mission to Mountain Cloud Boys (WRP).
 
 **Evidence:** read 2026-11-15.
 
-**Plan:** as the note above, with the two parts told apart by the counter as HPY does.
+**Plan:** as the note above, with the two parts told apart by the counter as `HouseParty.cs` does.
 
 **Verify:** tests with a fake reader; in LiveSplit, both parts' start and pass, and each event.
 

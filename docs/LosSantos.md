@@ -62,20 +62,6 @@ Watchers: `$454`, `$6898` (`smokeshoot_s4flag`), `90@` `smoke_s4flag`, `243@` `f
 
 **Docs when done:** as porting.md, step 7.
 
-## HPY — House Party
-
-The ASL's region "House Party": one thread, `music5`, for two missions that share it, the cutscene part (`hp1`, start and pass, no marker) and the mission (`hp2`, marker, start, the cutscenes ended, the first two cars cleared, the bridge cleared, the last fight cleared, and the pass). The thread is registered with no split, so only the last started mission is set; the check itself reads the OG Loc counter and, while it is 3 or 4, `thread`, splitting the start of the part the counter picks. Then, with the last started mission `music5`, the counter changing from 3 or 4 splits that part's pass, and the goals local gives the events.
-
-Watchers: `$455`, `thread`, candidate `80@` `music5_goals`. Shares `80@` with WST.
-
-**Evidence:** read 2026-11-15, region "House Party".
-
-**Plan:** as porting.md; `StoryMission`'s progress check does not fit, the check is hand-written (`engine.MissionInProgress` with the part's indices may serve for each part's pass).
-
-**Verify:** the comparison passes; in LiveSplit, both parts' start and pass, and the events.
-
-**Docs when done:** as porting.md, step 7.
-
 ## BDS — Burning Desire
 
 The ASL's region "Burning Desire": thread `crash1`, C.R.A.S.H. counter 0 to 1, settings `bd` (on) with marker, start, events (the cinematic end, the molotovs, 300 m from the house, arriving, each of five windows and all of them, entering, the extinguisher, Denise's room reached and entered, the escape, leaving with Denise, arriving at her place, her wave) and the pass. Reads the stage; while it is or was 2, the windows torched (each change splits `bd_window<n>` through `TrySplit`); then the stage's events; then the goals, picked by the stage.

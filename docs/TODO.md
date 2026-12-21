@@ -35,7 +35,6 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [LSP](LosSantos.md#lsp--los-sepulcros) | Sweet | Port Los Sepulcros (`sweet7`): the homies, the cemetery, Kane and the escape, from four locals named in the ASL's comments | Medium |
 | [WST](LosSantos.md#wst--wrong-side-of-the-tracks) | Smoke | Port Wrong Side of the Tracks (`smoke3`): the chase, the Sanchez, each Vagos killed and the front three, the return | Medium |
 | [JBZ](LosSantos.md#jbz--just-business) | Smoke | Port Just Business (`drugs1`): the atrium shootouts and Smoke's moves, the chase and the sewer | Medium |
-| [HPY](LosSantos.md#hpy--house-party) | OG Loc | Port House Party (`music5`), both parts on one thread told apart by the OG Loc counter, and the fight stages; a hand-written check | Medium |
 | [BDS](LosSantos.md#bds--burning-desire) | C.R.A.S.H. | Port Burning Desire (`crash1`): molotovs, five windows, the house, Denise and the escape; the fire extinguisher setting never splits in the ASL | Medium |
 | [GRI](LosSantos.md#gri--gray-imports) | C.R.A.S.H. | Port Gray Imports (`drugs3`): the compound, the padlock and the office | Medium |
 | [HIN](LosSantos.md#hin--home-invasion) | Ryder | Port Home Invasion (`guns1`): the house, every box picked up, taken out and loaded (three, plus three optional), the van and the locker | Medium |

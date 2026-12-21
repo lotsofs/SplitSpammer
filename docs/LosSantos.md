@@ -62,20 +62,6 @@ Watchers: `$454`, `$6898` (`smokeshoot_s4flag`), `90@` `smoke_s4flag`, `243@` `f
 
 **Docs when done:** as porting.md, step 7.
 
-## MDR — Madd Dogg's Rhymes
-
-The ASL's region "Madd Dogg's Rhymes": thread `music2`, OG Loc counter 1 to 2, settings `mdr` (on) with marker, start, approaching the mansion (tooltip), entering, three cutscene ends inside (pool, plant hallway, lounge), the rhyme book, leaving, the return to Burger Shot, and the pass. Reads the stage, returns unless the stage is 2 (inside), then the room and the alcove flag.
-
-Watchers: `$455`, candidates `70@` `rhymebook_s2flag`, `71@` `helptext_s2flag`, `73@` `guard3_s2flag` (the leak's script is `strap2`; the names do not obviously match the ASL's use, so confirm the count).
-
-**Evidence:** read 2026-11-15, region "Madd Dogg's Rhymes".
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
 ## MGI — Management Issues
 
 The ASL's region "Management Issues": thread `music3`, OG Loc counter 2 to 3, settings `mi` (on) with marker, start, OG Loc's call, the car taken, the convoy approached, joined, moving, passing the road block, arriving, the chase start, the car dunked, and the pass. Reads the stage (1 to 7; 6 and 7 both mean dunked), then the dialogue block (7 phone, 8 "keep frosty"), then the park-straight objective flag.

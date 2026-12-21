@@ -2,23 +2,9 @@
 
 Detail for the Los Santos rows of [TODO.md](TODO.md): the live ASL's Los Santos missions after In the Beginning, one item each, in the ASL's order.
 
-Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Ryder`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc`, `LS_Crash` and `LS_Cesar` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
+Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc`, `LS_Crash`, `LS_Ryder` and `LS_Cesar` are there). Route split skipping (RSK) reads the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
-
-## DOB — Doberman
-
-The ASL's region "Doberman": thread `crash4`, Sweet counter 7 to 8, settings `d` (on, with a tooltip pointing at the Glen Park territory split) with marker, start, "intro cutscenes over", "Glen Park cutscene over" and the pass.
-
-Watchers: `$452`, `$2577` (the ASL's "cut 1"; the leak's `flag_gang_war_active`), `$2414` (`played_cut2_before_crash4`).
-
-**Evidence:** read 2026-11-15, region "Doberman". The leak name of `$2577` suggests the first split fires when the gang war becomes active, not when a cutscene ends; check live which it is, and fix the label if it is wrong.
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, both events land where their labels say.
-
-**Docs when done:** as porting.md, step 7.
 
 ## LSP — Los Sepulcros
 
@@ -29,34 +15,6 @@ Watchers: `$452`, `53@` `sw7_missionprogress`, `55@` `sw7_nextprompt`, `261@` `s
 **Evidence:** read 2026-11-15, region "Los Sepulcros". The ASL repo never recorded it working (VER 1).
 
 **Plan:** as porting.md; delete nothing in the ASL (it stays as reference).
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
-## WST — Wrong Side of the Tracks
-
-The ASL's region "Wrong Side of the Tracks": thread `smoke3`, Smoke counter 2 to 3, settings `wsott` (on) with marker, start, intro end, the chase start, the Sanchez mounted, each of the four Vagos killed (with tooltips placing them), the three front ones killed, all killed, the return to Smoke's house, and the pass. Reads the stage (1, 2, 4 returned; 3 sends "all killed" through `TrySplit` and goes on), then an audio label (35420, Smoke's "Follow that train", means the bike was mounted), then the four kill flags in a loop that sends "three front ones" before reading the fourth.
-
-Watchers: `$454`, `80@` `smoke_s3flag`, `87@` to `90@` `mex1dead_s3flag` to `mex4dead_s3flag`, `128@` `audio_label_s3` (names from the ASL's comments; the leak's count agrees). Shares `80@`, `87@` to `90@` and `128@` with other missions.
-
-**Evidence:** read 2026-11-15, region "Wrong Side of the Tracks".
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event, the kills in the order they happen.
-
-**Docs when done:** as porting.md, step 7.
-
-## JBZ — Just Business
-
-The ASL's region "Just Business": thread `drugs1`, Smoke counter 3 to 4, settings `jb` (on) with marker, start, events (intro end, arriving at the atrium, the shootout inside starting, Smoke's moves through the atrium, the shootout outside starting and ending, the cutscene before the chase starting and ending, Smoke driving into the sewer) and the pass. Reads the stage, then the atrium stage, then the chase block.
-
-Watchers: `$454`, `$6898` (`smokeshoot_s4flag`), `90@` `smoke_s4flag`, `243@` `firstchase_s4flag` (from the ASL's comments; the leak's script is `smoke4`, whose count agrees). Shares `90@` with WST and AAO.
-
-**Evidence:** read 2026-11-15, region "Just Business".
-
-**Plan:** as porting.md.
 
 **Verify:** the comparison passes; in LiveSplit, each event.
 
@@ -73,20 +31,6 @@ Watchers: `$456`, `141@` `crash_c3flag`, `173@` `tolotov_c3flag` (from the ASL's
 **Plan:** as porting.md.
 
 **Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
-## HIN — Home Invasion
-
-The ASL's region "Home Invasion": thread `guns1`, Ryder counter 0 to 1, settings `hi` (on) with marker, start, the two intro cutscenes ending, arriving at the house, the cutscene there ending, entering, the burglary tutorial ending, three boxes (each picked up, taken outside, put in the van, and re-entering after it), a sub-group of the optional fourth to sixth boxes, entering the van early (tooltip), driving away, the locker box, and the pass. Reads the progression flag, the boxes in the truck (a change above 1 splits `hi_boxDrop<old>`), the clothes flag (1 to 0 is the end cutscene), then, once a box is in the van, inside-the-house and holding-a-box flags with ids built from the box count, then an audio counter (38: "Let's get up out of here").
-
-Watchers: `$453` (`flag_ryder_mission_counter`), `35@` `ryd1_number_gunbox_truck`, `51@` `ryd1_mission_progression_flag`, `60@` `ryd1_player_holding_box_flag`, `88@` `ryd1_clothes_changed`, `95@` `ryd1_inside_house_flag`, `254@` `ryd1_audio_counter` (from the ASL's comments; the leak agrees). Shares `35@` and `88@`.
-
-**Evidence:** read 2026-11-15, region "Home Invasion". The box count starts at 1 (the drop split names the old value from 1 on), so `hi_houseEnter1` is the first entry.
-
-**Plan:** as porting.md. Adds the `LS_Ryder` node.
-
-**Verify:** the comparison passes; in LiveSplit, each event for three boxes and for all six.
 
 **Docs when done:** as porting.md, step 7.
 

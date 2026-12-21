@@ -2,9 +2,9 @@
 
 Detail for the collectibles and other rows of [TODO.md](TODO.md): the live ASL's collectibles (`Collectibles`, off) and its `Other` group (off), then the old script's other splits that only its dead code has, and the route split skipping.
 
-Dependencies: TST's harness for the live ones. USJ and WRP also need PTW. PKP needs a signature scan and watchers that can move. GTR reads the Sweet, C.R.A.S.H., finale and Mansion counters and `thread`; WRP reads the Badlands, King in Exile, Catalina and Truth counters. The live ones are ported as [porting.md](porting.md) says; the dead-code ones are built as the note at the top of [SideMissions.md](SideMissions.md) says.
+Dependencies: TST's harness for the live ones. USJ and WRP also need PTW. PKP needs a signature scan and watchers that can move. WRP reads the Badlands, King in Exile, Catalina and Truth counters. The live ones are ported as [porting.md](porting.md) says; the dead-code ones are built as the note at the top of [SideMissions.md](SideMissions.md) says.
 
-The per-slot ones (PKP, USJ, GTR) read hundreds of watchers a tick in the ASL while their Specific settings are on; the ASL repo's item BLK (`reference\Defects.md`) planned block reads instead. Read each array of records in one `BlockWatcher` (`WatcherSet.AddBlock`), as the tags do (`UI\Components\Collectibles\Tags.cs`), where the records sit back to back at a fixed place. They also add hundreds to thousands of settings, so check how the settings panel copes with the tree that size.
+The per-slot ones (PKP, USJ) read hundreds of watchers a tick in the ASL while their Specific settings are on; the ASL repo's item BLK (`reference\Defects.md`) planned block reads instead. Read each array of records in one `BlockWatcher` (`WatcherSet.AddBlock`), as the tags do (`UI\Components\Collectibles\Tags.cs`), where the records sit back to back at a fixed place. They also add hundreds to thousands of settings: start their large groups collapsed (`SettingNode.StartsCollapsed`), as the gang territories do (`UI\Components\Other\GangTerritories.cs`); with those, the panel opened with 6,762 nodes in about 0.2 s.
 
 Everything here is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section.
 
@@ -33,20 +33,6 @@ Watchers: the totals at `+0x779064` (completed) and `+0x779060` (found) (1 byte)
 **Plan:** as porting.md; fix the off-by-one and guard against a loaded save as the tags do (PKP).
 
 **Verify:** the comparison passes apart from the totals; in LiveSplit, finding and completing a jump.
-
-**Docs when done:** as porting.md, step 7.
-
-## GTR — Gang territories
-
-The ASL's region "Gang Territories": settings `GangTerritories` (off) under `Other` (off), with a Los Santos and a Return to Los Santos group (tooltips: before The Green Sabre, after Vertical Bird), each with "Territories Held" (counts 1 to 379, several labelled with what that count means in a run) and "Specific Territories" (the Los Santos zones, plus "Other territories (from glitch)" with the rest of the map by zone, each territory with "Fight started" and waves 1 to 3). The territory table (378 territories in the order of the game's `info.zon`, with names and zones) is in the region. The check returns until Cesar Vialpando or Burning Desire is passed; returns while `thread` is `sweet7` (Los Sepulcros changes territories for a while); returns between The Green Sabre and Vertical Bird; picks the group by the Mansion counter; splits a rise of the count; then, if a Specific node is on, walks the territories (only the original 53 unless the Other zone is on), splitting the waves from the gang percentages and the fight start from the zone's flashing byte, unless the territory is already ours.
-
-Watchers: `$452`, `$456`, `$458`, `$626`, `thread`, the count at `+0x7791D0` (1 byte), and per territory `+0x7A1E01 + 17 * i` (4 bytes: Ballas, Grove and Vagos percentages in the low three) and `+0x7A1E01 + 15 + 17 * i` (1 byte, the flashing state).
-
-**Evidence:** read 2026-11-15, region "Gang Territories". The ASL repo's check VER 23 says the flashing byte and the branch its comment calls impossible were never confirmed. It tests `thread` for Los Sepulcros, not the last started mission.
-
-**Plan:** as porting.md. Port the territory table as data. Settings are by far the largest group; check the tree's performance with it.
-
-**Verify:** the comparison passes; in LiveSplit, taking a territory in Los Santos and one in Return to Los Santos: the count, the fight start and the waves.
 
 **Docs when done:** as porting.md, step 7.
 

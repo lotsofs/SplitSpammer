@@ -12,6 +12,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		public SettingNode Parent { get; }
 		public List<SettingNode> Children { get; } = new List<SettingNode>();
 
+		/// <summary>
+		/// Shown collapsed when the settings panel opens, where everything else is expanded: for groups too large to scroll
+		/// past, such as the gang territories.
+		/// </summary>
+		public bool StartsCollapsed { get; set; }
+
 		internal SettingNode(string id, string label, bool defaultValue, string tooltip, SettingNode parent)
 		{
 			Id = id;

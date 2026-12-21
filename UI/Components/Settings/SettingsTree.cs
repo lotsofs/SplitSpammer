@@ -48,6 +48,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			tree.Add("LS_Smoke", "Big Smoke", true, null, "LS");
 			tree.Add("LS_Ogloc", "OG Loc", true, null, "LS");
 			tree.Add("LS_Crash", "C.R.A.S.H.", true, null, "LS");
+			tree.Add("LS_Ryder", "Ryder", true, null, "LS");
 			tree.Add("LS_Cesar", "Cesar", true, null, "LS");
 			// Its children mix groups and missions, so each group under it is added by its first module
 			tree.Add("SideMissions", "Side missions", true, null, "Splits");

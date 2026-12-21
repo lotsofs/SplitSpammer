@@ -157,6 +157,37 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// </summary>
 		public const int OystersCollected = 0x7791EC;
 		/// <summary>
+		/// The number of gang territories held, an int, as the stats show it. From the ASL, which reads one byte; seen on the
+		/// running game 2026-12-21: 11 before Doberman, 12 about 1.6 s after Glen Park's second wave was cleared (when Grove
+		/// first had the largest share), with the upper bytes 0.
+		/// </summary>
+		public const int TerritoriesHeld = 0x7791D0;
+		/// <summary>
+		/// The zone-info records (CTheZones::ZoneInfoArray), one per territory, in the order of info.zon; the zone records
+		/// give each zone's record (a short at 0x1C). Record 0 is SAN_AND, the whole map, and records 1 to 377 the
+		/// territories: 379 zones share 378 records, since both MONINT zones have record 338 (seen on the running game
+		/// 2026-12-21; the ASL counts two, so from ROBINT on its table is one record off). The ASL reads from record 1.
+		/// </summary>
+		public const int ZoneInfo = 0x7A1DF0;
+		public const int ZoneInfoRecordSize = 17;
+		public const int ZoneInfoCount = 378;
+		/// <summary>
+		/// Where a zone-info record holds the share of each gang, a byte each from 0 (Ballas, Grove, Vagos; the ASL's notes).
+		/// Seen 2026-12-21 in Glen Park's war: Ballas 40, Grove 0 before; 28 and 12 after the first wave; 19 and 21 after
+		/// the second; 0 and 40 after the third, the territory taken.
+		/// </summary>
+		public const int ZoneInfoBallas = 0;
+		public const int ZoneInfoGrove = 1;
+		public const int ZoneInfoVagos = 2;
+		/// <summary>
+		/// Where a zone-info record holds the map flags, a byte: bits 0x60 are how the zone shows on the radar (0x20 shown,
+		/// 0x40 flashing, as in a gang war), 0x80 no police. Seen 2026-12-21: Glen Park 0x27, 0x47 as its war started (the
+		/// zone turning red) and 0x27 once taken; every other Los Santos zone lost 0x20 while Doberman ran; GAN1 0xA7.
+		/// </summary>
+		public const int ZoneInfoRadar = 15;
+		public const int ZoneInfoRadarMode = 0x60;
+		public const int ZoneInfoRadarFlashing = 0x40;
+		/// <summary>
 		/// The 100 tag records, in the game's order, which isn't the ehgames.com map's (CTagManager::ms_tagDesc). From the ASL;
 		/// seen on the running game 2026-12-19: the int before the total holds 100, the count of tags.
 		/// </summary>

@@ -35,13 +35,17 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new DriveBy();
 			yield return new SweetsGirl();
 			yield return new CesarVialpando();
+			yield return new Doberman();
 			yield return new OgLoc();
 			yield return new RunningDog();
+			yield return new WrongSideOfTheTracks();
+			yield return new JustBusiness();
 			yield return new LifesABeach();
 			yield return new MaddDoggsRhymes();
 			yield return new ManagementIssues();
 			yield return new HouseParty();
 			yield return new BurningDesire();
+			yield return new HomeInvasion();
 			yield return new HighStakesLowRider();
 			yield return new Courier();
 			yield return new Firefighter();
@@ -51,6 +55,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new Oysters();
 			yield return new PhoneCalls();
 			yield return new Saving();
+			yield return new GangTerritories();
 		}
 	}
 }

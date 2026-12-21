@@ -470,7 +470,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// After the checks, so they still saw the mission in the tick it ended. Only on a good read of the list.
 			if (scriptsRead && LastStartedMission != "" && !scripts.Contains(LastStartedMission))
 			{
-				TraceLog.Write("last started mission ended: " + LastStartedMission);
 				LastStartedMission = "";
 				Watchers.NewContext();
 			}
@@ -534,7 +533,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			StringWatcher text = Watchers.GetString("missionStartText");
 			if (!text.Changed)
 				return;
-			TraceLog.Write($"missionStartText: {Quote(text.Current)} <- {Quote(text.Old)}");
 			if (string.IsNullOrEmpty(text.Current) || !missionNames.TryGetValue(text.Current, out string id))
 				return;
 			markerTextSeen = true;
@@ -562,7 +560,5 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			TraceLog.Write("marker text not seen; marker entered from $ONMISSION: " + text);
 			TryStepSplit(missionNames[text]);
 		}
-
-		static string Quote(string text) => text == null ? "null" : "\"" + text + "\"";
 	}
 }

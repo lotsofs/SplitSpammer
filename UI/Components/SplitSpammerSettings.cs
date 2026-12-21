@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Xml;
@@ -22,6 +23,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// Set while the tree is filled or updated in code, so AfterCheck doesn't count it as the user ticking
 		bool updatingTree;
 		TreeNode menuNode;
+		// The ids of the nodes that start collapsed (SettingNode.StartsCollapsed)
+		readonly HashSet<string> collapsedIds = new HashSet<string>();
 
 		/// <summary>Raised on the UI thread after any change to the settings, including loading them.</summary>
 		public event EventHandler SettingsChanged;
@@ -73,19 +76,23 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		void FillTree(SettingsTree tree)
 		{
 			updatingTree = true;
+			// The gang territories alone add thousands of nodes: no drawing until they are all in
+			treeView.BeginUpdate();
 			try
 			{
 				treeView.Nodes.Clear();
+				collapsedIds.Clear();
 				foreach (SettingNode root in tree.Roots)
 					AddTreeNode(treeView.Nodes, root);
 				ShowStates(treeView.Nodes);
-				// Everything open, scrolled to the top
-				treeView.ExpandAll();
+				// Everything open but the groups that start collapsed, scrolled to the top
+				ExpandOpen(treeView.Nodes);
 				if (treeView.Nodes.Count > 0)
 					treeView.Nodes[0].EnsureVisible();
 			}
 			finally
 			{
+				treeView.EndUpdate();
 				updatingTree = false;
 			}
 		}
@@ -95,18 +102,37 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			TreeNode treeNode = into.Add(node.Id, node.Label);
 			treeNode.Tag = node.Id;
 			treeNode.ToolTipText = node.Tooltip ?? "";
+			if (node.StartsCollapsed)
+				collapsedIds.Add(node.Id);
 			foreach (SettingNode child in node.Children)
 				AddTreeNode(treeNode.Nodes, child);
 		}
 
-		// Copies the state into the boxes, and greys what is checked but not in effect because an ancestor is unchecked
+		// Expands every node down to the ones that start collapsed, whose branches stay shut
+		void ExpandOpen(TreeNodeCollection nodes)
+		{
+			foreach (TreeNode node in nodes)
+			{
+				if (node.Nodes.Count == 0 || collapsedIds.Contains((string)node.Tag))
+					continue;
+				node.Expand();
+				ExpandOpen(node.Nodes);
+			}
+		}
+
+		// Copies the state into the boxes, and greys what is checked but not in effect because an ancestor is unchecked.
+		// Only what differs is set, since setting a box or a colour costs even when it doesn't change.
 		void ShowStates(TreeNodeCollection nodes)
 		{
 			foreach (TreeNode node in nodes)
 			{
 				string id = (string)node.Tag;
-				node.Checked = state.IsChecked(id);
-				node.ForeColor = state.IsEffective(id) ? SystemColors.WindowText : SystemColors.GrayText;
+				bool isChecked = state.IsChecked(id);
+				if (node.Checked != isChecked)
+					node.Checked = isChecked;
+				Color color = state.IsEffective(id) ? SystemColors.WindowText : SystemColors.GrayText;
+				if (node.ForeColor != color)
+					node.ForeColor = color;
 				ShowStates(node.Nodes);
 			}
 		}
@@ -142,12 +168,14 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		void UpdateAndNotify()
 		{
 			updatingTree = true;
+			treeView.BeginUpdate();
 			try
 			{
 				ShowStates(treeView.Nodes);
 			}
 			finally
 			{
+				treeView.EndUpdate();
 				updatingTree = false;
 			}
 			SettingsChanged?.Invoke(this, EventArgs.Empty);

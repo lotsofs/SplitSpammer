@@ -20,20 +20,6 @@ Watchers: `$8159` (`g_nTruckMissionsPassed`), `oddMissionStartText` (a string wa
 
 **Docs when done:** as porting.md, step 7.
 
-## RAC — Races
-
-The ASL's region "Races": settings `Races` (on) with Los Santos, San Fierro, Las Venturas and Air nodes (on) and races 0 to 24 (on), each with "Race start (Countdown end)", its checkpoints (the last labelled Finish; counts from the ASL's table) and "Race won" (on, tooltip on the double split with the last checkpoint). The stadium races 25 and 26 have no settings here (SRC). Thread `cprace` is registered without a split. The check needs `cprace`; reads the race index; picks the checkpoint local by race type (Badlands A and B, 7 and 8: `260@`; stadium, 25 and over: `268@`, with laps; air, 19 and over: `257@`; others `262@`) and reads it; reads the race's won flag (through `TrySplit`); for stadium races reads the lap; then a checkpoint rise returns `race<n>cp<old>` (with the lap in the id for stadium races).
-
-Watchers: `$352` (`race_selection`), `$2300` to `$2326` (`got_race_made_progress[0]` to `[26]`), candidates `257@` `a`, `260@` `total_racers`, `262@` `cpcounter[1]`, `268@` `cpcounter[7]`, `284@` `lap_cpcounter[7]`. The candidates for `257@` and `260@` do not look like checkpoint counters: the count is probably off in this block, so confirm them.
-
-**Evidence:** read 2026-11-15, region "Races". The race missions Lowrider (High Stakes, Low-Rider) and Wu Zi Mu run on their own threads, so these checks never split during them, though their tooltips point here.
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, one ground race, one Badlands race and one air race, start to finish.
-
-**Docs when done:** as porting.md, step 7.
-
 ## CHL — Chiliad Challenge
 
 The ASL's region "Chiliad Challenge" under "Vehicle Challenges": settings `VehicleChallenges` (on) holding `mtbiker` (on) with three routes (on), each with "Bicycle mounted", "Countdown start", "Race start (Countdown end)", its checkpoints (route 3 merges 12 and 13, with a tooltip on why), the finish and "Race won" (off). Thread `mtbiker` is registered without a split. The check has no last-started-mission test: it reads the completed flag (once 1 and unchanged it returns; becoming 1 is route 3's finish), the reward money (20000, 30000, 40000 tell the route; a change splits that route's win), the next-race global when the money tells nothing, the total checkpoints (19, 32, 24: the countdown start), `missionStartText` ("The Chiliad Challenge": the route's marker), and the route's checkpoint local (a rise, without a `Changed` test, splits the old checkpoint).
@@ -134,11 +120,11 @@ Not in the live ASL. The old script had "Freight started for the first time" (th
 
 ## SRC — 8-Track and Dirt Track
 
-Not in the live ASL's settings, though its Races check already handles races 25 and 26 (laps from `284@`, checkpoints from `268@`), building ids that have no settings. The old script had, under Stadium Events, each race's start, every checkpoint of every lap (12 laps for 8-Track, 6 for Dirt Track; the lap counter goes to -1 at the finish, so the last checkpoint has its own id), and "Race won" from `$2325` and `$2326` (`got_race_made_progress[25]`, `[26]`); dead region "Races" (the stadium part).
+Not in the live ASL's settings, though its Races check (ported, `UI\Components\Missions\Races.cs`) already handles races 25 and 26, building ids that have no settings: `cprace_<n>Lap<l>` as the lap counter `lap_cpcounter[11]` (`284@`) rises from `l`, and `cprace_<n>Lap<l>Checkpoint<k>` as the checkpoint counter `cpcounter[11]` (`268@`) rises from `k`, `l` being the lap counter's own value (0 in the first lap). The shipped CPRACE has 12 racers in both (`256@`, the player last) and 8 and 14 checkpoints (`250@`); read 2026-12-20, not reproduced. The old script had, under Stadium Events, each race's start, every checkpoint of every lap (12 laps for 8-Track, 6 for Dirt Track; the lap counter goes to -1 at the finish, so the last checkpoint has its own id), and "Race won" from `$2325` and `$2326` (`got_race_made_progress[25]`, `[26]`); dead region "Races" (the stadium part).
 
 **Evidence:** read 2026-11-15.
 
-**Plan:** settings under `StadiumEvents` with the ids RAC's check builds for races 25 and 26, so the check needs no change; port after RAC.
+**Plan:** settings under `StadiumEvents` with the ids the races' check builds for races 25 and 26, so the check needs no change. First read in the shipped script how the counters move from lap to lap (whether `cpcounter` starts again each lap, and what the lap counter does at the finish), to label the ids; the old script's note on the lap counter going to −1 is from its own reading.
 
 **Verify:** tests with a fake reader; in LiveSplit, a lap of each.
 

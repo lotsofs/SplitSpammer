@@ -86,8 +86,8 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 8213 | `firefighter_currentLevel` | `db_firetruck_level` | FFT (ported) |
 | 8214 | `firefighter_firesExtinguished` | `db_fires_extinguished` | FFT (ported) |
 | 409 | — | `flag_player_on_mission` (`$ONMISSION`) | The engine (the marker without its text) and FFT (not from the ASL; seen 2026-11-19: 0 off a mission, 1 during In the Beginning, Firefighter, Big Smoke and Ryder, and 1 at each save, four saves in a row giving four rises). Every marker script sets it to 1 as its marker is entered, in the frame it shows the title (read in the decompiled `INT` and `SWEET`) |
-| 352 | `race_index` | `race_selection` | RAC |
-| 2300–2326 | `race0`–`race26` | `got_race_made_progress[0]`–`[26]` | RAC, SRC |
+| 352 | `race_index` | `race_selection` | RAC (ported) |
+| 2300–2326 | `race0`–`race26` | `got_race_made_progress[0]`–`[26]` | RAC (ported), SRC |
 | 1799 | `mtbiker_nextRace` | `mtbikerace_selection` | CHL |
 | 1801 | `mtbiker_complete` | `flag_mtbike_passed_1stime` | CHL |
 | 729–759 | `Property1`–`Property31` | `already_bought_house[1]`–`[31]` | Not used: the properties (PRP, ported) split on the game's collected-pickups list and as `BUYPRO1` starts and ends instead, since the flag for Zero's RC shop is never set and a loaded save raises the others |

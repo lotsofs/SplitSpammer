@@ -15,7 +15,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	public class HighStakesLowRider : IModule
 	{
 		static readonly StoryMission Mission = new StoryMission("cesar1", "High Stakes, Low-Rider", "cesar1", "LS_Cesar",
-			markerText: "High Stakes, Low-rider");
+			markerText: "High Stakes, Low-rider",
+			tooltip: "The race's start, checkpoints and win are under Side missions > Races > Los Santos > Lowrider Race.");
 
 		const string cesar1_introCutscenesEnded = "cesar1_introCutscenesEnded";
 		const string cesar1_startingGridArrived = "cesar1_startingGridArrived";

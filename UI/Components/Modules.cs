@@ -41,6 +41,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new HighStakesLowRider();
 			yield return new Courier();
 			yield return new Firefighter();
+			yield return new Races();
 			yield return new Properties();
 			yield return new Tags();
 			yield return new Oysters();

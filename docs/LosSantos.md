@@ -2,7 +2,7 @@
 
 Detail for the Los Santos rows of [TODO.md](TODO.md): the live ASL's Los Santos missions after In the Beginning, one item each, in the ASL's order.
 
-Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Crash`, `LS_Ryder`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc` and `LS_Cesar` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
+Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Ryder`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc`, `LS_Crash` and `LS_Cesar` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
@@ -57,20 +57,6 @@ Watchers: `$454`, `$6898` (`smokeshoot_s4flag`), `90@` `smoke_s4flag`, `243@` `f
 **Evidence:** read 2026-11-15, region "Just Business".
 
 **Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
-## BDS — Burning Desire
-
-The ASL's region "Burning Desire": thread `crash1`, C.R.A.S.H. counter 0 to 1, settings `bd` (on) with marker, start, events (the cinematic end, the molotovs, 300 m from the house, arriving, each of five windows and all of them, entering, the extinguisher, Denise's room reached and entered, the escape, leaving with Denise, arriving at her place, her wave) and the pass. Reads the stage; while it is or was 2, the windows torched (each change splits `bd_window<n>` through `TrySplit`); then the stage's events; then the goals, picked by the stage.
-
-Watchers: `$456` (`flag_crash_mission_counter`), `34@` `m_stage`, `35@` `m_goals`, `209@` `countTargetRoomsHit` (names from the ASL's comments; the leak's count is two too high at `209@`, porting.md: look for locals declared for the leak's later "3MASTER" fixes, which shifted OG Loc's count by two). `34@` and `35@` are shared.
-
-**Evidence:** read 2026-11-15, region "Burning Desire". The fire extinguisher setting has no check in the ASL: it never splits.
-
-**Plan:** as porting.md; keep or drop the extinguisher setting (dropping it is a visible change to note in the log). Adds the `LS_Crash` node.
 
 **Verify:** the comparison passes; in LiveSplit, each event.
 

@@ -41,6 +41,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new MaddDoggsRhymes();
 			yield return new ManagementIssues();
 			yield return new HouseParty();
+			yield return new BurningDesire();
 			yield return new HighStakesLowRider();
 			yield return new Courier();
 			yield return new Firefighter();

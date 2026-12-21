@@ -60,7 +60,28 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [BHV](Badlands.md#bhv--body-harvest) | The Truth | Port Body Harvest (`truth1`): the farm, the tractors, the combine and the phone; the water tower setting never splits in the ASL | Medium |
 | [AYG](Badlands.md#ayg--are-you-going-to-san-fierro) | The Truth | Port Are You Going to San Fierro? (`truth2`): 44 plants, the rocket launcher, the helicopter, the mothership, the garage, with its events on by default | Medium |
 
-## San Fierro story — [SanFierro.md](SanFierro.md)
+## Side missions — [SideMissions.md](SideMissions.md)
+
+| Code | Area | Summary | Severity |
+|---|---|---|---|
+| [TRK](SideMissions.md#trk--trucking) | Trucking | Port Trucking (`truck`): eight missions told apart by the trucking counter, the marker from the odd-job text | Low |
+| [CHL](SideMissions.md#chl--chiliad-challenge) | Vehicle challenges | Port the Chiliad Challenge (`mtbiker`): three routes' marker, countdown, checkpoints and win; it reads mission locals whatever mission runs | Low |
+| [SRC](SideMissions.md#src--8-track-and-dirt-track) | Stadium events | Add settings for 8-Track and Dirt Track with the lap and checkpoint ids the races' check already builds | Low |
+
+## Collectibles and other — [Other.md](Other.md)
+
+| Code | Area | Summary | Severity |
+|---|---|---|---|
+| [PKP](Other.md#pkp--horseshoes-and-snapshots) | Collectibles | Port horseshoes and snapshots: rewards, totals and each pickup, perhaps found as the oysters are (the one nearest to CJ as the total rises) instead of the ASL's signature scan; the ASL's totals are off by one (the first splits "2") | Low |
+| [USJ](Other.md#usj--unique-stunt-jumps) | Collectibles | Port the stunt jumps: totals found and completed, and each of 70 behind a pointer (PTW); the same off-by-one | Low |
+| [GTR](Other.md#gtr--gang-territories) | Other | Port gang territories: the held count and each territory's fight and waves, in Los Santos and Return to Los Santos, from 378 territory records | Low |
+| [WRP](Other.md#wrp--death-and-busted-warps) | Other | Port the death and busted warps from `pedStatus` (PTW); fix the King in Exile warp, which reads the Badlands counter; add the old warps as their missions arrive | Low |
+
+## Old system: never updated in the ASL
+
+Items the live ASL never moved to its new mission system: it has at most empty group nodes for them, and their logic, where there is any, sits in its dead code (`#region OLD_SHIT`, the tail of `init`, `#region Splits OLDDDDD`), written against `vars.Passed` and without mid-mission splits for most. So each is built rather than ported: from the old lists and logic and the SCM dumps, tested with a fake reader instead of compared with the ASL. Each subgroup names the detail doc its items live in.
+
+### San Fierro story — [SanFierro.md](SanFierro.md)
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
@@ -86,7 +107,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [SPL](SanFierro.md#spl--supply-lines) | Zero | Build Supply Lines (`zero2`, `$542` at 2) the same way | Medium |
 | [NMA](SanFierro.md#nma--new-model-army) | Zero | Build New Model Army (`zero4`, `$542` at 3) the same way | Medium |
 
-## Desert story — [Desert.md](Desert.md)
+### Desert story — [Desert.md](Desert.md)
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
@@ -100,7 +121,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [CFT](Desert.md#cft--customs-fast-track) | Wang Cars | Build Customs Fast Track (`steal4`, `$544` at 3) the same way | Medium |
 | [PNW](Desert.md#pnw--puncture-wounds) | Wang Cars | Build Puncture Wounds (`steal5`, `$544` at 4) the same way | Medium |
 
-## Las Venturas story — [LasVenturas.md](LasVenturas.md)
+### Las Venturas story — [LasVenturas.md](LasVenturas.md)
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
@@ -127,7 +148,7 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [UUA](LasVenturas.md#uua--up-up-and-away) | Heist | Build Up, Up and Away! (`heist5`, `$600` at 5) the same way | Medium |
 | [BTB](LasVenturas.md#btb--breaking-the-bank-at-caligulas) | Heist | Build Breaking the Bank at Caligula's (`heist9`, `$600` at 6) the same way | Medium |
 
-## Return to Los Santos story — [ReturnToLosSantos.md](ReturnToLosSantos.md)
+### Return to Los Santos story — [ReturnToLosSantos.md](ReturnToLosSantos.md)
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
@@ -143,12 +164,10 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [EOB](ReturnToLosSantos.md#eob--end-of-the-line-part-2) | Finale | Build End of the Line part 2 (`finaleb`, `$629` at 4), passed at the start of the chase | Medium |
 | [EOC](ReturnToLosSantos.md#eoc--end-of-the-line-part-3) | Finale | Build End of the Line part 3 (`finalec`, `$629` at 5 after the credits), with the old chase cutscene splits and the end of any%, on by default | Medium |
 
-## Side missions — [SideMissions.md](SideMissions.md)
+### Side missions — [SideMissions.md](SideMissions.md)
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [TRK](SideMissions.md#trk--trucking) | Trucking | Port Trucking (`truck`): eight missions told apart by the trucking counter, the marker from the odd-job text | Low |
-| [CHL](SideMissions.md#chl--chiliad-challenge) | Vehicle challenges | Port the Chiliad Challenge (`mtbiker`): three routes' marker, countdown, checkpoints and win; it reads mission locals whatever mission runs | Low |
 | [QRY](SideMissions.md#qry--quarry) | Quarry | Build Quarry from the dead code: seven missions on `$8171` and the asset completed | Low |
 | [VAL](SideMissions.md#val--valet-parking) | Valet | Build Valet Parking from the dead code: started, five levels, each car parked, the pass | Low |
 | [VIG](SideMissions.md#vig--vigilante) | Vehicle submissions | Build Vigilante from the dead code: started (also after Learning to Fly), levels and completion | Low |
@@ -156,7 +175,6 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [PMD](SideMissions.md#pmd--paramedic) | Vehicle submissions | Build Paramedic from the dead code: started, levels and completion | Low |
 | [PMP](SideMissions.md#pmp--pimping) | Vehicle submissions | Build Pimping from the dead code: started, ten levels from an unconfirmed stat, completion | Low |
 | [FRT](SideMissions.md#frt--freight) | Vehicle submissions | Build Freight from the dead code: started, each stop of both levels, each level | Low |
-| [SRC](SideMissions.md#src--8-track-and-dirt-track) | Stadium events | Add settings for 8-Track and Dirt Track with the lap and checkpoint ids the races' check already builds | Low |
 | [BLR](SideMissions.md#blr--blood-ring) | Stadium events | Build Blood Ring from the dead code: started and passed | Low |
 | [KIK](SideMissions.md#kik--kickstart) | Stadium events | Build Kickstart from the dead code: started, 33 checkpoints, 26 points, complete | Low |
 | [BMX](SideMissions.md#bmx--bmx-stunt-challenge) | Vehicle challenges | Build the BMX stunt challenge from the dead code: started, 19 checkpoints, complete | Low |
@@ -168,14 +186,10 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | [SHR](SideMissions.md#shr--shooting-range) | Shooting range | Build the Shooting Range from the dead code: the rounds and completion; confirm what `$1861` counts | Low |
 | [GYM](SideMissions.md#gym--gym-moves) | Gym moves | Build the three gyms from the dead code: entered, fight start, moves learnt | Low |
 
-## Collectibles and other — [Other.md](Other.md)
+### Collectibles and other — [Other.md](Other.md)
 
 | Code | Area | Summary | Severity |
 |---|---|---|---|
-| [PKP](Other.md#pkp--horseshoes-and-snapshots) | Collectibles | Port horseshoes and snapshots: rewards, totals and each pickup, perhaps found as the oysters are (the one nearest to CJ as the total rises) instead of the ASL's signature scan; the ASL's totals are off by one (the first splits "2") | Low |
-| [USJ](Other.md#usj--unique-stunt-jumps) | Collectibles | Port the stunt jumps: totals found and completed, and each of 70 behind a pointer (PTW); the same off-by-one | Low |
-| [GTR](Other.md#gtr--gang-territories) | Other | Port gang territories: the held count and each territory's fight and waves, in Los Santos and Return to Los Santos, from 378 territory records | Low |
-| [WRP](Other.md#wrp--death-and-busted-warps) | Other | Port the death and busted warps from `pedStatus` (PTW); fix the King in Exile warp, which reads the Badlands counter; add the old warps as their missions arrive | Low |
 | [GFS](Other.md#gfs--girlfriends) | Other | Build the girlfriend splits from the dead code: number acquired, killed, half and full progress | Low |
 | [HND](Other.md#hnd--100-percent-achieved) | Other | Build "100% Achieved" from the dead code, on `$802` | Low |
 | [PLF](Other.md#plf--plane-flight) | Other | Build "Plane Flight" from the dead code, on the `planes` thread | Low |

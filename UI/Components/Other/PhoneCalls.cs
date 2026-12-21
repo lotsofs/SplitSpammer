@@ -67,13 +67,15 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// flag before it starts the mission.
 		public static readonly Call[] Calls =
 		{
-			// Los Santos (call ids 19, 9, 20 or 21, 7, 11, 6, 12, 18 in the ASL; 14)
+			// Los Santos (call ids 19, 9, 20 or 21 in the ASL; 14, which a run that fails Running Dog gets about here; then 7, 11, 6, 12, 18 in the ASL)
 			C("LS", "mob_la1_sweetHoodCallEnded", "Sweet; after Big Smoke; missable",
 				"\"Thought I'd explain some shit.\"\nSweet explains how the Grove has fallen apart.\nMissable: the call stops coming once Cleaning the Hood is passed.", "la1", 5),
 			C("LS", "mob_la1_hernandezCallEnded", "Officer Hernandez; after Tagging up Turf",
 				"\"Carl, it's officer Hernandez\"\nOfficer Hernandez passes on Tenpenny's message: don't try and leave town.", "la1", 7),
 			C("LS", "mob_la1_sweetGymCallEnded", "Sweet; after Drive-Thru; gym cutscene",
 				"\"If you don't respect your body, ain't nobody going to respect you!\"\nSweet tells CJ to go to the gym, which the call opens.\nSplits as the call ends, before the short scene showing the gym.\nThe call is different if CJ is fat: \"Your fat to muscle ratio, that's what's up!\"", "la1", 6),
+			C("LS", "mob_ran_smokeFatCallEnded", "Big Smoke; after failing Running Dog; if fat, missable",
+				"\"The gym my friend. You're letting yourself go.\"\nBig Smoke tells CJ to go to the gym.\nOnly once OG Loc is passed, Running Dog has been failed and CJ is fat; stops coming once Running Dog is passed.", "random", 6),
 			C("LS", "mob_la1_cesarRaceCallEnded", "Cesar; after Cesar Vialpando; unlocks mission",
 				"\"What's up homie? It's Cesar Vialpando cabron, que honda?\"\nCesar tells CJ about a race.\nUnlocks High Stakes, Low-Rider.", "la1", 2),
 			C("LS", "mob_ran_kendlLoserCallEnded", "Kendl; after High Stakes, Low-Rider; on fail, missable",
@@ -84,8 +86,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				"\"Don't try and hit me up with that ghetto babble, boy!\"\nTenpenny invites CJ over for doughnuts.\nUnlocks Burning Desire.", "la1", 1),
 			C("LS", "mob_la1_sweetGlenParkCallEnded", "Sweet; after Cesar Vialpando & Burning Desire; unlocks mission",
 				"\"Some punk-ass, base-head fool has been slingin' to his Grove brothers.\"\nSweet informs CJ about someone in Glen Park.\nUnlocks Doberman.", "la1", 4),
-			C("LS", "mob_ran_smokeFatCallEnded", "Big Smoke; after failing Running Dog; if fat, missable",
-				"\"The gym my friend. You're letting yourself go.\"\nBig Smoke tells CJ to go to the gym.\nOnly once OG Loc is passed, Running Dog has been failed and CJ is fat; stops coming once Running Dog is passed.", "random", 6),
 
 			// Badlands (8, 24, 15, 10, 16 in the ASL; 0)
 			C("BL", "mob_cat_cesarCatalinaCallEnded", "Cesar; after Badlands; unlocks mission",

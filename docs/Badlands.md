@@ -112,7 +112,7 @@ Watchers: `$492` (`flag_bcesar_mission_counter`), `thread`.
 
 **Evidence:** read 2026-11-15, region "Wu Zi Mu / Farewell My Love" (VER 14). Defect: Farewell's mission name is registered with the id `fml_marker`, which has no setting, so its marker never splits.
 
-**Plan:** as porting.md; give Farewell's mission name its own marker id (a fix, outside the comparison). Check the exact text of both mission names. Adds the `BL_Cesar` node.
+**Plan:** as porting.md; give Farewell's mission name its own marker id (a fix, outside the comparison). Check the exact text of both mission names. Adds the `BL_Cesar` node. The race script raises the Cesar counter a few commands before the race's won flag (`got_race_made_progress[7]` and `[8]`) that Races' "Race won" splits on, in the same frame, but a poll can see the counter first (in High Stakes, Low-Rider on 2026-12-20, 0.14 s before the flag): hold the race-won event and the pass for that flag, as `HighStakesLowRider` does, so they come after "Race won".
 
 **Verify:** the comparison passes apart from Farewell's marker; in LiveSplit, both races' events and markers.
 

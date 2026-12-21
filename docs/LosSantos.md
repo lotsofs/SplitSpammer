@@ -2,7 +2,7 @@
 
 Detail for the Los Santos rows of [TODO.md](TODO.md): the live ASL's Los Santos missions after In the Beginning, one item each, in the ASL's order.
 
-Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Crash`, `LS_Ryder`, `LS_Cesar`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke` and `LS_Ogloc` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
+Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Crash`, `LS_Ryder`, `LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc` and `LS_Cesar` are there). Gang territories (GTR) and route split skipping (RSK) read the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
@@ -171,20 +171,6 @@ Watchers: `$453`, `34@` `m_stage`, `35@` `m_goals`, `127@` `loaded_boxes` (from 
 **Plan:** as porting.md.
 
 **Verify:** the comparison passes; in LiveSplit, each event and all six boxes.
-
-**Docs when done:** as porting.md, step 7.
-
-## HSL — High Stakes, Low-Rider
-
-The ASL's region "High Stakes, Low-Rider": thread `cesar1`, settings `hslr` (on, tooltip pointing at the Lowrider race under Races) with marker, start, the intro end, the race start, and the pass. No progress check: it reads the Cesar counter every tick (at 1 or more: the pass on the change from 0, then returns), then the race-is-go flag (2 is the race start) whatever the last started mission, and only then requires `cesar1` for the intro end.
-
-Watchers: `$457` (`flag_cesar_mission_counter`), `$2336` (`cs1_race_is_go`), candidate `34@` `cs1_stage` (shared).
-
-**Evidence:** read 2026-11-15, region "High Stakes, Low-Rider".
-
-**Plan:** as porting.md; hand-written check. Adds the `LS_Cesar` node.
-
-**Verify:** the comparison passes; in LiveSplit, each event.
 
 **Docs when done:** as porting.md, step 7.
 

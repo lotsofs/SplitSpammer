@@ -12,6 +12,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	/// menu closed, where a cancel closed it from the slot list. The pause menu never shows that page, and a save load
 	/// can't happen with the save menu open.
 	/// Seen splitting on the running game 2026-12-20, saving at Verdant Bluffs after Cesar Vialpando.
+	/// A row can also ask for a condition on the save: after Burning Desire a route saves until the clock is in Home
+	/// Invasion's window (RYDER's marker starts it only from 12:00 to 19:59), so that row's "Saved" splits only with the
+	/// clock from 11:30 to 19:59. Seen with a probe 2026-12-21: a save moves the clock 6 hours on before "save successful"
+	/// shows, so the clock read as the menu closes is the time after the save.
 	/// </summary>
 	public class Saving : IModule
 	{
@@ -19,6 +23,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		const string SavesId = "Saves";
 		const string SweetCounterName = "flag_sweet_mission_counter";
 		const string CesarCounterName = "flag_cesar_mission_counter";
+		const string CrashCounterName = "flag_crash_mission_counter";
+		const string RyderCounterName = "flag_ryder_mission_counter";
+		const string ClockHoursName = "gameClockHours";
+		const string ClockMinutesName = "gameClockMinutes";
 
 		/// <summary>One save a route makes, by the part of the story it is made in.</summary>
 		sealed class Save
@@ -28,17 +36,42 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			public string Tooltip { get; }
 			/// <summary>Whether the story is in the row's window.</summary>
 			public Func<WatcherSet, bool> InWindow { get; }
+			/// <summary>
+			/// The game clock "Saved" needs as the menu closes, in minutes since midnight, from <see cref="ClockFrom"/> up to,
+			/// not including, <see cref="ClockTo"/>; null for a row that splits at any time.
+			/// </summary>
+			public int? ClockFrom { get; }
+			public int? ClockTo { get; }
 
 			public string SavingId => Id + "Saving";
 			public string SavedId => Id + "Saved";
+			public string SavedLabel => ClockFrom == null ? "Saved" : $"Saved between {Time(ClockFrom.Value)} and {Time(ClockTo.Value)}";
+			public string SavedTooltip => ClockFrom == null
+				? "As the save menu closes after the save was made; a cancelled save doesn't split"
+				: $"As the save menu closes after the save was made, with the clock left between {Time(ClockFrom.Value)} and {Time(ClockTo.Value)}; a cancelled save, or one leaving the clock outside those times, doesn't split";
 
-			public Save(string id, string label, string tooltip, Func<WatcherSet, bool> inWindow)
+			public Save(string id, string label, string tooltip, Func<WatcherSet, bool> inWindow, int? clockFrom = null, int? clockTo = null)
 			{
 				Id = id;
 				Label = label;
 				Tooltip = tooltip;
 				InWindow = inWindow;
+				ClockFrom = clockFrom;
+				ClockTo = clockTo;
 			}
+
+			/// <summary>Why a save in the window doesn't split "Saved", for the log, or null when it does.</summary>
+			public string SavedUnmet(WatcherSet w)
+			{
+				if (ClockFrom == null)
+					return null;
+				int time = w.Get(ClockHoursName).Current * 60 + w.Get(ClockMinutesName).Current;
+				if (time >= ClockFrom.Value && time < ClockTo.Value)
+					return null;
+				return $"saved at {Time(time)}, outside {Time(ClockFrom.Value)} to {Time(ClockTo.Value)}";
+			}
+
+			static string Time(int minutes) => $"{minutes / 60:00}:{minutes % 60:00}";
 		}
 
 		static readonly Save[] Saves =
@@ -50,6 +83,14 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					// Sweet's counter is 7 from Cesar Vialpando's pass; Cesar's is 1 from High Stakes, Low-Rider's
 					return w.Get(SweetCounterName).Current >= 7 && w.Get(CesarCounterName).Current == 0;
 				}),
+			new Save("psave1_afterBurningDesire", "Between Burning Desire and Home Invasion",
+				"At any save icon, once Burning Desire is passed, until Home Invasion is. Saved splits only with the clock left between 11:30 and 20:00, close to when the game lets Home Invasion start (12:00 to 20:00).",
+				w =>
+				{
+					// The C.R.A.S.H. counter is 1 from Burning Desire's pass; Ryder's is 1 from Home Invasion's
+					return w.Get(CrashCounterName).Current >= 1 && w.Get(RyderCounterName).Current == 0;
+				},
+				clockFrom: 11 * 60 + 30, clockTo: 20 * 60),
 		};
 
 		// The menu page showing in the previous tick: -1 for no menu, null when not watched then
@@ -62,7 +103,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			{
 				tree.Add(save.Id, save.Label, false, save.Tooltip, SavesId);
 				tree.Add(save.SavingId, "Saving", false, "As CJ walks into a save icon, just before the save menu opens", save.Id);
-				tree.Add(save.SavedId, "Saved", true, "As the save menu closes after the save was made; a cancelled save doesn't split", save.Id);
+				tree.Add(save.SavedId, save.SavedLabel, true, save.SavedTooltip, save.Id);
 			}
 		}
 
@@ -74,6 +115,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			w.Add("menuPage", GameAddresses.MenuPage, 1);
 			w.AddScmGlobal(SweetCounterName, 452);
 			w.AddScmGlobal(CesarCounterName, 457);
+			w.AddScmGlobal(CrashCounterName, 456);
+			w.AddScmGlobal(RyderCounterName, 453);
+			w.Add(ClockHoursName, GameAddresses.GameClockHours, 1);
+			w.Add(ClockMinutesName, GameAddresses.GameClockMinutes, 1);
 
 			engine.AddCheck(() =>
 			{
@@ -105,7 +150,15 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					// Outside its window nothing is logged: every save in the rest of the game would log a line
 					if (!save.InWindow(w))
 						continue;
-					return saving ? save.SavingId : save.SavedId;
+					if (saving)
+						return save.SavingId;
+					string unmet = save.SavedUnmet(w);
+					if (unmet != null)
+					{
+						TraceLog.Write($"unmet condition: {unmet}: {save.SavedId}");
+						return null;
+					}
+					return save.SavedId;
 				}
 				return null;
 			});

@@ -135,6 +135,15 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// <summary>The save menu's "save successful" page, shown once the save is written, until the menu closes.</summary>
 		public const int MenuPageSaveDone = 19;
 
+		/// <summary>
+		/// The game clock's hours, a byte (0 to 23). Seen on the running game with a probe, 2026-12-21: both bytes followed
+		/// the in-game clock, one game minute a second; each save added exactly 6 hours while the save menu showed page 18,
+		/// before <see cref="MenuPageSaveDone"/>, so the clock holds the time after the save by the time the menu closes.
+		/// </summary>
+		public const int GameClockHours = 0x770153;
+		/// <summary>The game clock's minutes, a byte (0 to 59), just before <see cref="GameClockHours"/>.</summary>
+		public const int GameClockMinutes = 0x770152;
+
 		/// <summary>The wanted level, an int: the number of stars. The ASL's address (its wantedLevel, read by Against All Odds); seen on the running game 2026-12-19, rising as stars appeared after Drive-By.</summary>
 		public const int WantedLevel = 0x7AA420;
 

@@ -62,20 +62,6 @@ Watchers: `$454`, `$6898` (`smokeshoot_s4flag`), `90@` `smoke_s4flag`, `243@` `f
 
 **Docs when done:** as porting.md, step 7.
 
-## MGI — Management Issues
-
-The ASL's region "Management Issues": thread `music3`, OG Loc counter 2 to 3, settings `mi` (on) with marker, start, OG Loc's call, the car taken, the convoy approached, joined, moving, passing the road block, arriving, the chase start, the car dunked, and the pass. Reads the stage (1 to 7; 6 and 7 both mean dunked), then the dialogue block (7 phone, 8 "keep frosty"), then the park-straight objective flag.
-
-Watchers: `$455`, candidates `122@` `m3_goals`, `160@` `m3_paynspray_text_flag`, `174@` `m3_speech_goals` (the leak's script is `strap3`). Shares `122@` with LLS.
-
-**Evidence:** read 2026-11-15, region "Management Issues".
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
 ## HPY — House Party
 
 The ASL's region "House Party": one thread, `music5`, for two missions that share it, the cutscene part (`hp1`, start and pass, no marker) and the mission (`hp2`, marker, start, the cutscenes ended, the first two cars cleared, the bridge cleared, the last fight cleared, and the pass). The thread is registered with no split, so only the last started mission is set; the check itself reads the OG Loc counter and, while it is 3 or 4, `thread`, splitting the start of the part the counter picks. Then, with the last started mission `music5`, the counter changing from 3 or 4 splits that part's pass, and the goals local gives the events.

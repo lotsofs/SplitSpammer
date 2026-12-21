@@ -3,10 +3,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	/// <summary>
 	/// Life's a Beach (music1), the first mission of the OG Loc chain: the beach party, dancing for the DJ, taking his sound van
 	/// and driving it to the garage. The ASL's region "Life's a Beach", less its split 2 s into the scene near the party
-	/// (removed at the user's request), plus three splits it lacks: approaching the party, the end of the scene near it and
-	/// arriving at the garage. The locals' meanings were read
-	/// 2026-12-19 in the leak's block (its script is strap1), whose count from 34@ matches the shipped script's MUSIC1 (it has
-	/// no later "3MASTER" locals); not yet seen on the running game.
+	/// (removed at the user's request), plus two splits it lacks: approaching the party and the end of the scene near it.
+	/// The locals' meanings were read 2026-12-19 in the leak's block (its script is strap1), whose count from 34@ matches the
+	/// shipped script's MUSIC1 (it has no later "3MASTER" locals); seen splitting on the running game 2026-12-19.
 	/// </summary>
 	public class LifesABeach : IModule
 	{
@@ -15,10 +14,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		const string music1_approachingParty = "music1_approachingParty";
 		const string music1_partyCutsceneEnded = "music1_partyCutsceneEnded";
 		const string music1_vanEntered = "music1_vanEntered";
-		const string music1_garageMarkerEntered = "music1_garageMarkerEntered";
-
-		// The script's LOCATE_CAR_3D on the van at m1_destination, outside the garage door, with its marker
-		static readonly Box GarageMarker = Box.Around(1643.42f, -1524.69f, 12.61f, 4, 4, 2);
 
 		public void AddSettings(SettingsTree tree)
 		{
@@ -29,9 +24,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			// Not in the ASL
 			tree.Add(music1_partyCutsceneEnded, "Cutscene near the party end", false, null, Mission.Id);
 			tree.Add(music1_vanEntered, "Van entered", false, null, Mission.Id);
-			// Not in the ASL
-			tree.Add(music1_garageMarkerEntered, "Arriving at the garage", false,
-				"As CJ drives into the marker outside the garage door, before the fade to the closing scene", Mission.Id);
 			Mission.AddPassedSetting(tree);
 		}
 
@@ -48,10 +40,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			w.AddScmMissionLocal("m1_beach_party_created", 193);
 			// Not in the ASL: 1 once control is back after the scene near the party
 			w.AddScmMissionLocal("m1_first_scripted_cutscene_played", 194);
-			// Not in the ASL: CJ in a vehicle in the garage's marker, the script's test for the end (it asks for the van). Not
-			// m1_cutscene_skipped (279@), 1 as the closing scene fades in: skipping the scene near the party leaves it at 1
-			w.AddPlayerInVehicle();
-			w.AddPlayerPosition();
 
 			// The ASL's order of reads and early returns
 			engine.AddCheck(() =>
@@ -70,10 +58,6 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				IntWatcher partyScenePlayed = w.Get("m1_first_scripted_cutscene_played");
 				if (partyScenePlayed.Changed && partyScenePlayed.Current == 1)
 					return music1_partyCutsceneEnded;
-				// A state, held back until it holds, then done; read only with its setting on, once CJ has been in the van
-				if (vanEntered.Current == 1 && engine.Settings.IsEnabled(music1_garageMarkerEntered) && !engine.IsDone(music1_garageMarkerEntered)
-					&& w.GetPedInVehicle("playerInVehicle").Current == 1 && w.GetPosition("playerPosition").IsIn(GarageMarker))
-					return music1_garageMarkerEntered;
 				return null;
 			});
 		}

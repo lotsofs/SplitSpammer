@@ -26,18 +26,18 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			public string Id { get; }
 			public string Label { get; }
 			public string Tooltip { get; }
-			/// <summary>Null when the story is in the row's window, or what is wrong.</summary>
-			public Func<WatcherSet, string> OutOfWindow { get; }
+			/// <summary>Whether the story is in the row's window.</summary>
+			public Func<WatcherSet, bool> InWindow { get; }
 
 			public string SavingId => Id + "Saving";
 			public string SavedId => Id + "Saved";
 
-			public Save(string id, string label, string tooltip, Func<WatcherSet, string> outOfWindow)
+			public Save(string id, string label, string tooltip, Func<WatcherSet, bool> inWindow)
 			{
 				Id = id;
 				Label = label;
 				Tooltip = tooltip;
-				OutOfWindow = outOfWindow;
+				InWindow = inWindow;
 			}
 		}
 
@@ -48,13 +48,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				w =>
 				{
 					// Sweet's counter is 7 from Cesar Vialpando's pass; Cesar's is 1 from High Stakes, Low-Rider's
-					int sweet = w.Get(SweetCounterName).Current;
-					if (sweet < 7)
-						return $"Cesar Vialpando isn't passed ({SweetCounterName} {sweet})";
-					int cesar = w.Get(CesarCounterName).Current;
-					if (cesar != 0)
-						return $"High Stakes, Low-Rider is passed ({CesarCounterName} {cesar})";
-					return null;
+					return w.Get(SweetCounterName).Current >= 7 && w.Get(CesarCounterName).Current == 0;
 				}),
 		};
 
@@ -108,14 +102,10 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				{
 					if (!engine.Settings.IsEnabled(save.Id))
 						continue;
-					string id = saving ? save.SavingId : save.SavedId;
-					string outOfWindow = save.OutOfWindow(w);
-					if (outOfWindow != null)
-					{
-						TraceLog.Write($"unmet condition: {id}: {outOfWindow}");
+					// Outside its window nothing is logged: every save in the rest of the game would log a line
+					if (!save.InWindow(w))
 						continue;
-					}
-					return id;
+					return saving ? save.SavingId : save.SavedId;
 				}
 				return null;
 			});

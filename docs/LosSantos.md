@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## LSP — Los Sepulcros
-
-The ASL's region "Los Sepulcros": thread `sweet7`, Sweet counter 8 to 9, settings `ls` (on) with marker, start, events (intro end, one and two homies recruited, all homies in the car, arriving at the cemetery, the wall climbed, waiting for Kane starting and ending, Kane killed, the escape car entered, the return to Grove Street) and the pass. Reads the group size (0 to 1, 1 to 2), the next prompt (3, 20), the mission progress (1, 5, 6, 20, 1352) and a counter (69, 70). The dead region "Los Sepulcros" in `split` is an older version of the same events from other variables; ignore it.
-
-Watchers: `$452`, `53@` `sw7_missionprogress`, `55@` `sw7_nextprompt`, `261@` `sw7_groupsize`, `534@` `sw7_counter` (names from the ASL's comments, and the leak's count agrees).
-
-**Evidence:** read 2026-11-15, region "Los Sepulcros". The ASL repo never recorded it working (VER 1).
-
-**Plan:** as porting.md; delete nothing in the ASL (it stays as reference).
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
 ## CTL — Catalyst
 
 The ASL's region "Catalyst": thread `ryder3`, Ryder counter 1 to 2, settings `c` (on) with marker, start, events from the mission flag (intro end, approaching the train, Ryder out of the car, Vagos and Ballas killed, the Ballas cutscene, the crate throwing, off the train), ten crates caught and all caught, the respray, and the pass. Reads the mission flag (11 sends "all crates" through `TrySplit`), then the crate count (every crate between Old and Current, in case two land in one tick), then the respray flag.

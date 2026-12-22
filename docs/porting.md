@@ -50,7 +50,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 676 | `r_barberBought` | `flag_changed_hair_intro2` | RYD (ported) |
 | 1514 | `r_fail` | `can_skip_smoking_cutscene` | RYD (ported) |
 | 88 | — | `flag_menace_buyfood` | RYD (ported), a split the ASL lacks |
-| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB (ported), LSP, GTR (ported), RSK; the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, `UI\Components\Other\Saving.cs`) |
+| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB (ported), LSP (ported), GTR (ported), RSK; the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, `UI\Components\Other\Saving.cs`) |
 | 6637 | `db_stage` | `sw4_stage` | DBY (ported) |
 | 6640–6655 | `db_kill0`–`15` | `sw4_hood_dead[0]`–`[15]` | DBY (ported) |
 | 2577 | `d_cut1` | `flag_gang_war_active` | DOB (ported): 1 as Doberman's intro scenes have faded back in and its gang war is enabled, 0 at a fail, left at 1 after the pass |
@@ -91,6 +91,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 1799 | `mtbiker_nextRace` | `mtbikerace_selection` | CHL |
 | 1801 | `mtbiker_complete` | `flag_mtbike_passed_1stime` | CHL |
 | 729–759 | `Property1`–`Property31` | `already_bought_house[1]`–`[31]` | Not used: the properties (PRP, ported) split on the game's collected-pickups list and as `BUYPRO1` starts and ends instead, since the flag for Zero's RC shop is never set and a loaded save raises the others |
+| 131 | — | `sweet` (`$ACTOR_SWEET` in the decompile) | LSP (ported, not from the ASL): Sweet's ped handle, for `sweetInVehicle` |
 | 134 | — | `mc_strap` (`$ACTOR_OG_LOC` in the decompile) | OGL (ported, not from the ASL): OG Loc's ped handle, for `ogLocInVehicle` |
 | 1519 | `TagAll` | `flag_returned_tags` | TAG (ported) |
 | 1516 | `OysterAll` | `returned_oysters_flag` | PKP (oysters ported) |

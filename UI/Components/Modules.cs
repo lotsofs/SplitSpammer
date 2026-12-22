@@ -36,6 +36,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new SweetsGirl();
 			yield return new CesarVialpando();
 			yield return new Doberman();
+			yield return new LosSepulcros();
 			yield return new OgLoc();
 			yield return new RunningDog();
 			yield return new WrongSideOfTheTracks();

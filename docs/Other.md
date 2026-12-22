@@ -85,15 +85,3 @@ Not in the live ASL. The old script had "Plane Flight" (off) under `Other`, with
 **Verify:** tests with a fake reader; in LiveSplit, entering a ticket machine marker.
 
 **Docs when done:** as porting.md, step 7.
-
-## RSK — Route split skipping
-
-The ASL registers a root node "Split Skipping" (off), with the route "GI > LS > HP > C > RUS > RTF" (a tooltip explains it), after its early return in `startup`, so it never appears, and its trigger is in the dead tail of `split`. The skipping itself is live: while `vars.skipSplits` is set, a queued split calls `SkipSplit()` on the timer instead of splitting, and `onReset` clears it. The old trigger set it when Catalyst (`ryder3`) or House Party (`music5`, with its cutscene part passed) started after Gray Imports and before Los Sepulcros, and cleared it when Reuniting the Families (`drugs4`) started, testing passes with `vars.Passed`. Two more routes (Catalyst first; Slamvan before Taxi Driver) are commented out.
-
-**Evidence:** read 2026-11-15 (`split`, the dead "Non-Linear Split Skipping" settings and the end of `#region Splits OLDDDDD`).
-
-**Plan:** the engine already skips one split at a time (`engine.TrySkip`, a queued skip that calls `TimerModel.SkipSplit` on the UI thread, added 2026-11-19 for Firefighter's enforced order); add a skip mode on top of it (while set, `TrySplit` queues a skip in place of a split; cleared by a reset), the settings at the root as in the ASL, and the trigger on thread changes (the `thread` watcher) with the chain counters in place of `vars.Passed` (Los Sepulcros passed: Sweet counter 9 or more; Gray Imports: C.R.A.S.H. counter 2 or more; House Party's cutscene: OG Loc counter 4 or more). Port the other routes only if someone asks.
-
-**Verify:** tests with a fake reader: skipping starts and stops at the right thread changes and turns splits into skips; in LiveSplit, the deviation from the route.
-
-**Docs when done:** as porting.md, step 7; docs/architecture.md (one engine tick).

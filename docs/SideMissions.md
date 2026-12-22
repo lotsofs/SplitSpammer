@@ -72,7 +72,7 @@ Not in the live ASL. The old script had "Vigilante Started" and "Vigilante Start
 
 ## TAX — Taxi Driver
 
-Not in the live ASL. The old script split on each fare from `$180` (`taxi_passed`: 1, then 2 to 49) and on completion from `$1491` (`done_taxiodd_progress`, "50 Taxi Fares dropped off (Completion)"); thread `taxiodd`. A "51+ fares" option came and went. The dead warp list has death warps from Boat School and from the Freeway race to Taxi Driver (WRP). The old Slamvan-before-Taxi route option (RSK) watched it.
+Not in the live ASL. The old script split on each fare from `$180` (`taxi_passed`: 1, then 2 to 49) and on completion from `$1491` (`done_taxiodd_progress`, "50 Taxi Fares dropped off (Completion)"); thread `taxiodd`. A "51+ fares" option came and went. The dead warp list has death warps from Boat School and from the Freeway race to Taxi Driver (WRP). The old Slamvan-before-Taxi route option watched it (not ported: only the Los Santos route of route split skipping was).
 
 **Evidence:** read 2026-11-15.
 

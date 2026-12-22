@@ -34,7 +34,7 @@ Thread `toreno2`; Toreno counter `$593`, index 2; under `Des_Toreno`.
 
 ## ITD — Interdiction
 
-Thread `des3`; Toreno counter `$593`, index 3; under `Des_Toreno`. The old script's Slamvan-before-Taxi route option (RSK) ended its skipping when Interdiction started.
+Thread `des3`; Toreno counter `$593`, index 3; under `Des_Toreno`. The old script's Slamvan-before-Taxi route option ended its skipping when Interdiction started (not ported: only the Los Santos route of route split skipping was).
 
 **Evidence:** read 2026-11-15.
 

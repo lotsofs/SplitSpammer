@@ -50,15 +50,15 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 676 | `r_barberBought` | `flag_changed_hair_intro2` | RYD (ported) |
 | 1514 | `r_fail` | `can_skip_smoking_cutscene` | RYD (ported) |
 | 88 | — | `flag_menace_buyfood` | RYD (ported), a split the ASL lacks |
-| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB (ported), LSP (ported), GTR (ported), RSK; the saves between Cesar Vialpando and High Stakes, Low-Rider and between Los Sepulcros and Reuniting the Families (not from the ASL, `UI\Components\Other\Saving.cs`, 9 from Los Sepulcros' pass) |
+| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB (ported), LSP (ported), GTR (ported), RSK (ported); the saves between Cesar Vialpando and High Stakes, Low-Rider and between Los Sepulcros and Reuniting the Families (not from the ASL, `UI\Components\Other\Saving.cs`, 9 from Los Sepulcros' pass) |
 | 6637 | `db_stage` | `sw4_stage` | DBY (ported) |
 | 6640–6655 | `db_kill0`–`15` | `sw4_hood_dead[0]`–`[15]` | DBY (ported) |
 | 2577 | `d_cut1` | `flag_gang_war_active` | DOB (ported): 1 as Doberman's intro scenes have faded back in and its gang war is enabled, 0 at a fail, left at 1 after the pass |
 | 2414 | `d_cut2` | `played_cut2_before_crash4` | DOB (ported): 1 once Doberman's scene about holding territory has faded out, never cleared |
 | 454 | `ls_smoke_chain` | `flag_smoke_mission_counter` | OGL, RDG (ported), WST (ported), JBZ (ported) |
 | 6898 | `jb_atriumStage` | `smokeshoot_s4flag` | JBZ (ported) |
-| 455 | `ls_ogloc_chain` | `flag_strap_mission_counter` | LAB (ported), MDR (ported), MGI (ported), HPY (ported) |
-| 456 | `ls_crash_chain` | `flag_crash_mission_counter` | BDS (ported), GRI (ported), GTR (ported), RSK; the save between Burning Desire and Home Invasion (not from the ASL, `UI\Components\Other\Saving.cs`, 1 from Burning Desire's pass) |
+| 455 | `ls_ogloc_chain` | `flag_strap_mission_counter` | LAB (ported), MDR (ported), MGI (ported), HPY (ported), RSK (ported) |
+| 456 | `ls_crash_chain` | `flag_crash_mission_counter` | BDS (ported), GRI (ported), GTR (ported), RSK (ported); the save between Burning Desire and Home Invasion (not from the ASL, `UI\Components\Other\Saving.cs`, 1 from Burning Desire's pass) |
 | 453 | `ls_ryder_chain` | `flag_ryder_mission_counter` | HIN (ported), CTL (ported), RUS (ported); the save between Burning Desire and Home Invasion (not from the ASL, 0 until Home Invasion is passed) |
 | 457 | `ls_cesar_chain` | `flag_cesar_mission_counter` | HSL (ported); the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, 0 until High Stakes, Low-Rider is passed) |
 | 2336 | `hslr_raceStart` | `cs1_race_is_go` | HSL (ported) |

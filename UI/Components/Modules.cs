@@ -21,7 +21,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 	public static class Modules
 	{
-		/// <summary>Every module: the timer control first, then the missions in the ASL's story order, then the side missions, the collectibles and the other splits. Adding a mission is one line here.</summary>
+		/// <summary>Every module: the timer control first, then the missions in the ASL's story order, then the side missions, the collectibles and the other splits, and last the split skipping, which turns what they queued into skips. Adding a mission is one line here.</summary>
 		public static IEnumerable<IModule> All()
 		{
 			yield return new TimerControl();
@@ -60,6 +60,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new PhoneCalls();
 			yield return new Saving();
 			yield return new GangTerritories();
+			yield return new SplitSkipping();
 		}
 	}
 }

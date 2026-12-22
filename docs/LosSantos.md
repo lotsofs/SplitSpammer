@@ -2,7 +2,7 @@
 
 Detail for the Los Santos rows of [TODO.md](TODO.md): the live ASL's Los Santos missions after In the Beginning, one item each, in the ASL's order.
 
-Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc`, `LS_Crash`, `LS_Ryder` and `LS_Cesar` are there). Route split skipping (RSK) reads the Sweet, C.R.A.S.H. and finale counters, which any of these items may register first.
+Dependencies: every item here needs the comparison harness from TST. The order is the suggested one, not required: each mission is its own module. A chain's group node (`LS_Final`) is added to `SettingsTree.Build` by its first port (`LS_Sweet`, `LS_Smoke`, `LS_Ogloc`, `LS_Crash`, `LS_Ryder` and `LS_Cesar` are there).
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 

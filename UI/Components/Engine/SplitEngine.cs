@@ -50,20 +50,24 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		// What the timer is still to be told, one entry per tick
 		readonly Queue<TimerEntry> queue = new Queue<TimerEntry>();
 
-		// A split, or (not the ASL) a skip, of the segment with this id
+		// A split, or (not the ASL) a skip, of the segment with this id. FromTrySplit and Tick say where and when it was
+		// queued, for SetSkipMode, which turns this tick's TrySplit entries into the new mode.
 		readonly struct TimerEntry
 		{
 			public readonly string Id;
 			public readonly bool Skip;
+			public readonly bool FromTrySplit;
+			public readonly int Tick;
 
-			TimerEntry(string id, bool skip)
+			public TimerEntry(string id, bool skip, bool fromTrySplit, int tick)
 			{
 				Id = id;
 				Skip = skip;
+				FromTrySplit = fromTrySplit;
+				Tick = tick;
 			}
 
-			public static TimerEntry Split(string id) => new TimerEntry(id, false);
-			public static TimerEntry SkipSplit(string id) => new TimerEntry(id, true);
+			public TimerEntry WithSkip(bool skip) => new TimerEntry(Id, skip, FromTrySplit, Tick);
 		}
 		// The ASL's vars.significantThreads and vars.missionNames: a thread or a marker text, and the split id it splits
 		// (null or empty for none); a thread's split can have a condition
@@ -93,6 +97,36 @@ namespace LiveSplit.UI.Components.SplitSpammer
 
 		/// <summary>The settings in effect, for the modules' checks.</summary>
 		public SettingsSnapshot Settings => settings();
+
+		/// <summary>
+		/// The ASL's vars.skipSplits, for route split skipping: while it is on, <see cref="TrySplit"/> queues a skip in place
+		/// of a split. Set with <see cref="SetSkipMode"/>; a reset turns it off.
+		/// </summary>
+		public bool SkipMode { get; private set; }
+
+		/// <summary>
+		/// Turns <see cref="SkipMode"/> on or off. Not the ASL: what TrySplit queued earlier in this tick takes the new mode
+		/// too, so the event that switches it (a marker entered, seen by a check after the marker step queued its split)
+		/// is already skipped, or already split. A <see cref="TrySkip"/> stays a skip.
+		/// </summary>
+		public void SetSkipMode(bool on, string reason)
+		{
+			if (SkipMode == on)
+				return;
+			SkipMode = on;
+			TraceLog.Write((on ? "skip mode on: " : "skip mode off: ") + reason);
+			int count = queue.Count;
+			for (int i = 0; i < count; i++)
+			{
+				TimerEntry entry = queue.Dequeue();
+				if (entry.FromTrySplit && entry.Tick == tickNumber && entry.Skip != on)
+				{
+					entry = entry.WithSkip(on);
+					TraceLog.Write((on ? "queued split turned into a skip: " : "queued skip turned back into a split: ") + entry.Id);
+				}
+				queue.Enqueue(entry);
+			}
+		}
 
 		/// <summary>The split id handed out by the latest tick that asked for a split or a skip.</summary>
 		public string LastSplitId { get; private set; }
@@ -242,7 +276,8 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		/// <summary>
 		/// Queues the split unless it already split since the last reset, is disabled in the settings, or comes within the
 		/// cooldown with double-split prevention on. A split that is blocked still counts as done, as in the ASL, so enabling
-		/// it later in the run doesn't split it late.
+		/// it later in the run doesn't split it late. In <see cref="SkipMode"/> it queues a skip instead, which neither waits
+		/// for nor starts the cooldown.
 		/// </summary>
 		public bool TrySplit(string id)
 		{
@@ -264,6 +299,12 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				TraceLog.Write("split prevented (disabled in settings): " + id);
 				return false;
 			}
+			if (SkipMode)
+			{
+				queue.Enqueue(new TimerEntry(id, true, true, tickNumber));
+				TraceLog.Write("skip (skip mode): " + id);
+				return true;
+			}
 			long now = nowMs();
 			if (snapshot.IsEnabled(DoubleSplitSetting) && lastSplitMs.HasValue && now - lastSplitMs.Value < DoubleSplitCooldownMs)
 			{
@@ -271,7 +312,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				return false;
 			}
 			lastSplitMs = now;
-			queue.Enqueue(TimerEntry.Split(id));
+			queue.Enqueue(new TimerEntry(id, false, true, tickNumber));
 			TraceLog.Write("split: " + id);
 			return true;
 		}
@@ -299,7 +340,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 				TraceLog.Write("skip prevented (disabled in settings): " + id);
 				return false;
 			}
-			queue.Enqueue(TimerEntry.SkipSplit(id));
+			queue.Enqueue(new TimerEntry(id, true, false, tickNumber));
 			TraceLog.Write("skip: " + id);
 			return true;
 		}
@@ -332,6 +373,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		{
 			done.Clear();
 			queue.Clear();
+			SkipMode = false;
 			lastSplitMs = null;
 			onMissionRoseMs = null;
 			markerTextSeen = false;

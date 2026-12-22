@@ -32,7 +32,6 @@ The ASL's content is ported one item at a time: one item per mission, side missi
 | Code | Area | Summary | Severity |
 |---|---|---|---|
 | [LSP](LosSantos.md#lsp--los-sepulcros) | Sweet | Port Los Sepulcros (`sweet7`): the homies, the cemetery, Kane and the escape, from four locals named in the ASL's comments | Medium |
-| [GRI](LosSantos.md#gri--gray-imports) | C.R.A.S.H. | Port Gray Imports (`drugs3`): the compound, the padlock and the office | Medium |
 | [CTL](LosSantos.md#ctl--catalyst) | Ryder | Port Catalyst (`ryder3`): the train, the fights, ten crates caught and the respray | Medium |
 | [RUS](LosSantos.md#rus--robbing-uncle-sam) | Ryder | Port Robbing Uncle Sam (`ryder2`): the compound, the gates, six boxes and Emmett's | Medium |
 | [RTF](LosSantos.md#rtf--reuniting-the-families) | Finale | Port Reuniting the Families (`drugs4`): the motel, the corridors by audio line, Sweet, the helicopter and the chase | Medium |

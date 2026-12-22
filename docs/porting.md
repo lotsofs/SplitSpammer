@@ -58,7 +58,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 454 | `ls_smoke_chain` | `flag_smoke_mission_counter` | OGL, RDG (ported), WST (ported), JBZ (ported) |
 | 6898 | `jb_atriumStage` | `smokeshoot_s4flag` | JBZ (ported) |
 | 455 | `ls_ogloc_chain` | `flag_strap_mission_counter` | LAB (ported), MDR (ported), MGI (ported), HPY (ported) |
-| 456 | `ls_crash_chain` | `flag_crash_mission_counter` | BDS (ported), GRI, GTR (ported), RSK; the save between Burning Desire and Home Invasion (not from the ASL, `UI\Components\Other\Saving.cs`, 1 from Burning Desire's pass) |
+| 456 | `ls_crash_chain` | `flag_crash_mission_counter` | BDS (ported), GRI (ported), GTR (ported), RSK; the save between Burning Desire and Home Invasion (not from the ASL, `UI\Components\Other\Saving.cs`, 1 from Burning Desire's pass) |
 | 453 | `ls_ryder_chain` | `flag_ryder_mission_counter` | HIN (ported), CTL, RUS; the save between Burning Desire and Home Invasion (not from the ASL, 0 until Home Invasion is passed) |
 | 457 | `ls_cesar_chain` | `flag_cesar_mission_counter` | HSL (ported); the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, 0 until High Stakes, Low-Rider is passed) |
 | 2336 | `hslr_raceStart` | `cs1_race_is_go` | HSL (ported) |

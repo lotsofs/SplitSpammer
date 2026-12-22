@@ -20,20 +20,6 @@ Watchers: `$452`, `53@` `sw7_missionprogress`, `55@` `sw7_nextprompt`, `261@` `s
 
 **Docs when done:** as porting.md, step 7.
 
-## GRI — Gray Imports
-
-The ASL's region "Gray Imports": thread `drugs3`, C.R.A.S.H. counter 1 to 2, settings `gi` (on) with marker, start, the intro end, the red marker at the compound, the compound cutscene end, the padlock destroyed, the office entered, and the pass.
-
-Watchers: `$456`, `141@` `crash_c3flag`, `173@` `tolotov_c3flag` (from the ASL's comments; the leak's script is `crash3`, whose count agrees).
-
-**Evidence:** read 2026-11-15, region "Gray Imports". The ASL repo never recorded it working (VER 2).
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event.
-
-**Docs when done:** as porting.md, step 7.
-
 ## CTL — Catalyst
 
 The ASL's region "Catalyst": thread `ryder3`, Ryder counter 1 to 2, settings `c` (on) with marker, start, events from the mission flag (intro end, approaching the train, Ryder out of the car, Vagos and Ballas killed, the Ballas cutscene, the crate throwing, off the train), ten crates caught and all caught, the respray, and the pass. Reads the mission flag (11 sends "all crates" through `TrySplit`), then the crate count (every crate between Old and Current, in case two land in one tick), then the respray flag.

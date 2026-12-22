@@ -16,6 +16,9 @@ namespace LiveSplit.UI.Components.SplitSpammer
 	/// Invasion's window (RYDER's marker starts it only from 12:00 to 19:59), so that row's "Saved" splits only with the
 	/// clock from 11:30 to 19:59. Seen with a probe 2026-12-21: a save moves the clock 6 hours on before "save successful"
 	/// shows, so the clock read as the menu closes is the time after the save.
+	/// Windows can overlap when missions are played out of the route's order (Los Sepulcros before Home Invasion puts
+	/// its save inside Burning Desire's window), so a save goes to the first checked row in whose window it is and whose
+	/// "Saved" isn't done yet, and a save that misses a row's clock condition goes on to the next row.
 	/// </summary>
 	public class Saving : IModule
 	{
@@ -25,6 +28,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 		const string CesarCounterName = "flag_cesar_mission_counter";
 		const string CrashCounterName = "flag_crash_mission_counter";
 		const string RyderCounterName = "flag_ryder_mission_counter";
+		const string FinalCounterName = "flag_la1fin1_mission_counter";
 		const string ClockHoursName = "gameClockHours";
 		const string ClockMinutesName = "gameClockMinutes";
 
@@ -91,6 +95,13 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					return w.Get(CrashCounterName).Current >= 1 && w.Get(RyderCounterName).Current == 0;
 				},
 				clockFrom: 11 * 60 + 30, clockTo: 20 * 60),
+			new Save("psave1_afterLosSepulcros", "Between Los Sepulcros and Reuniting the Families",
+				"At any save icon, once Los Sepulcros is passed, until Reuniting the Families is.",
+				w =>
+				{
+					// Sweet's counter is 9 from Los Sepulcros' pass; the finale's is 1 from Reuniting the Families'
+					return w.Get(SweetCounterName).Current >= 9 && w.Get(FinalCounterName).Current == 0;
+				}),
 		};
 
 		// The menu page showing in the previous tick: -1 for no menu, null when not watched then
@@ -117,6 +128,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			w.AddScmGlobal(CesarCounterName, 457);
 			w.AddScmGlobal(CrashCounterName, 456);
 			w.AddScmGlobal(RyderCounterName, 453);
+			w.AddScmGlobal(FinalCounterName, 458);
 			w.Add(ClockHoursName, GameAddresses.GameClockHours, 1);
 			w.Add(ClockMinutesName, GameAddresses.GameClockMinutes, 1);
 
@@ -150,13 +162,16 @@ namespace LiveSplit.UI.Components.SplitSpammer
 					// Outside its window nothing is logged: every save in the rest of the game would log a line
 					if (!save.InWindow(w))
 						continue;
+					// This row's save is made: the save belongs to a later row, if any
+					if (engine.IsDone(save.SavedId))
+						continue;
 					if (saving)
 						return save.SavingId;
 					string unmet = save.SavedUnmet(w);
 					if (unmet != null)
 					{
 						TraceLog.Write($"unmet condition: {unmet}: {save.SavedId}");
-						return null;
+						continue;
 					}
 					return save.SavedId;
 				}

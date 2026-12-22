@@ -50,7 +50,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 676 | `r_barberBought` | `flag_changed_hair_intro2` | RYD (ported) |
 | 1514 | `r_fail` | `can_skip_smoking_cutscene` | RYD (ported) |
 | 88 | — | `flag_menace_buyfood` | RYD (ported), a split the ASL lacks |
-| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB (ported), LSP (ported), GTR (ported), RSK; the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, `UI\Components\Other\Saving.cs`) |
+| 452 | `ls_sweet_chain` | `flag_sweet_mission_counter` | TUT (ported) to CVP (ported), DOB (ported), LSP (ported), GTR (ported), RSK; the saves between Cesar Vialpando and High Stakes, Low-Rider and between Los Sepulcros and Reuniting the Families (not from the ASL, `UI\Components\Other\Saving.cs`, 9 from Los Sepulcros' pass) |
 | 6637 | `db_stage` | `sw4_stage` | DBY (ported) |
 | 6640–6655 | `db_kill0`–`15` | `sw4_hood_dead[0]`–`[15]` | DBY (ported) |
 | 2577 | `d_cut1` | `flag_gang_war_active` | DOB (ported): 1 as Doberman's intro scenes have faded back in and its gang war is enabled, 0 at a fail, left at 1 after the pass |
@@ -62,7 +62,7 @@ These are facts about the ASL runtime that the ports depend on. The groundwork i
 | 453 | `ls_ryder_chain` | `flag_ryder_mission_counter` | HIN (ported), CTL (ported), RUS (ported); the save between Burning Desire and Home Invasion (not from the ASL, 0 until Home Invasion is passed) |
 | 457 | `ls_cesar_chain` | `flag_cesar_mission_counter` | HSL (ported); the save between Cesar Vialpando and High Stakes, Low-Rider (not from the ASL, 0 until High Stakes, Low-Rider is passed) |
 | 2336 | `hslr_raceStart` | `cs1_race_is_go` | HSL (ported) |
-| 458 | `ls_final_chain` | `flag_la1fin1_mission_counter` | RTF, TGS, GTR (ported) |
+| 458 | `ls_final_chain` | `flag_la1fin1_mission_counter` | RTF, TGS, GTR (ported); the save between Los Sepulcros and Reuniting the Families (not from the ASL, `UI\Components\Other\Saving.cs`, 0 until Reuniting the Families is passed) |
 | 493 | `bl_intro_chain` | `flag_bcrash_mission_counter` | BDL, WRP |
 | 2208 | `bl_tripSkipUnlocked` | `flag_bcr1_skip` | BDL |
 | 6965 | `bl_chapter` | `bc1_stage` | BDL |

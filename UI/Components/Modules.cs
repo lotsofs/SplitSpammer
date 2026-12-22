@@ -49,6 +49,7 @@ namespace LiveSplit.UI.Components.SplitSpammer
 			yield return new GrayImports();
 			yield return new HomeInvasion();
 			yield return new Catalyst();
+			yield return new RobbingUncleSam();
 			yield return new HighStakesLowRider();
 			yield return new Courier();
 			yield return new Firefighter();

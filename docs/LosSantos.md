@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## RUS — Robbing Uncle Sam
-
-The ASL's region "Robbing Uncle Sam": thread `ryder2`, Ryder counter 2 to 3, settings `rus` (on) with marker, start, the intro end, the van at Grove Street, arriving at the compound, the infiltration, the gate and garage door, six boxes loaded, the last box entered, back in the van, arriving at Emmett's, and the pass. Reads the goals, picked by the stage, then the boxes loaded (an increase splits `rus_box<n>`).
-
-Watchers: `$453`, `34@` `m_stage`, `35@` `m_goals`, `127@` `loaded_boxes` (from the ASL's comments; the leak agrees). All three are shared.
-
-**Evidence:** read 2026-11-15, region "Robbing Uncle Sam". The ASL repo never recorded it working (VER 4).
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event and all six boxes.
-
-**Docs when done:** as porting.md, step 7.
-
 ## RTF — Reuniting the Families
 
 The ASL's region "Reuniting the Families": thread `drugs4`, finale counter 0 to 1, settings `rtf` (on) with marker, start, events (Sweet's car, the motel marker, the motel cutscene starting and ending, the motel entered, five points inside from the audio lines, reunited with Sweet, out on the roof, the helicopter fight starting, the helicopter killed, the chase) and the pass. Reads act 1 (stage values), act 2 (audio line ids), act 3 (stage values; 21, or 22 coming from below 21, is the helicopter).

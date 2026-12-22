@@ -6,20 +6,6 @@ Dependencies: every item here needs the comparison harness from TST. The order i
 
 How to port, and the facts every item relies on, are in [porting.md](porting.md); each section here says what is particular to its mission. Everything is read, not reproduced: read 2026-11-15 in `reference\GTASA.asl`, region named in each section, with leak names for locals as candidates (porting.md, "Leak names"). The ASL repo's check numbers (VER n) are in `reference\Verify.md`.
 
-## CTL — Catalyst
-
-The ASL's region "Catalyst": thread `ryder3`, Ryder counter 1 to 2, settings `c` (on) with marker, start, events from the mission flag (intro end, approaching the train, Ryder out of the car, Vagos and Ballas killed, the Ballas cutscene, the crate throwing, off the train), ten crates caught and all caught, the respray, and the pass. Reads the mission flag (11 sends "all crates" through `TrySplit`), then the crate count (every crate between Old and Current, in case two land in one tick), then the respray flag.
-
-Watchers: `$453`, `82@` `r3_crate_cnt`, `89@` `r3_mission_flag`, `103@` `r3_car_been_sprayed` (from the ASL's comments; the leak agrees). Shares `89@` with WST, `103@` with AAO.
-
-**Evidence:** read 2026-11-15, region "Catalyst". The ASL repo never recorded it working (VER 3).
-
-**Plan:** as porting.md.
-
-**Verify:** the comparison passes; in LiveSplit, each event and all ten crates.
-
-**Docs when done:** as porting.md, step 7.
-
 ## RUS — Robbing Uncle Sam
 
 The ASL's region "Robbing Uncle Sam": thread `ryder2`, Ryder counter 2 to 3, settings `rus` (on) with marker, start, the intro end, the van at Grove Street, arriving at the compound, the infiltration, the gate and garage door, six boxes loaded, the last box entered, back in the van, arriving at Emmett's, and the pass. Reads the goals, picked by the stage, then the boxes loaded (an increase splits `rus_box<n>`).
